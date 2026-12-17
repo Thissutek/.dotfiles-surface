@@ -17,6 +17,8 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ~/.config/kitty → .dotfiles-surface/kitty
 ~/.Xresources → .dotfiles-surface/X/.Xresources
 ~/.config/fastfetch → .dotfiles-surface/fastfetch
+~/.config/eww → .dotfiles-surface/eww
+~/.config/touchegg → .dotfiles-surface/touchegg
 ~/.config/xdg-desktop-portal → .dotfiles-surface/xdg-desktop-portal
 ~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/{settings.ini,gtk.css} → .dotfiles-surface/gtk/ (made by themes/apply.sh)
 
@@ -31,7 +33,10 @@ Starship prompt (powerline, follows the theme)
 Kitty terminal with padding, transparency and blur
 GTK apps dark and recoloured from the theme, Gruvbox Plus icons, Bibata Amber cursor
 fastfetch on new kitty windows, with a crop of the wallpaper as its logo
-Lock screen (Super+Shift+x) shows a blurred copy of the wallpaper
+Lock screen (Super+Shift+x): i3lock-color with a theme-coloured ring and clock over the blurred wallpaper
+eww dashboard (Super+c or click the clock): music, system rings, calendar, toggles, sliders
+Tablet: auto-rotate (Super+o locks it), touchegg gestures (3 fingers: workspaces / launcher)
+Media: now playing on the bar, media keys via playerctl
 
 
 ## Themes
@@ -74,6 +79,9 @@ ln -s ~/.dotfiles-surface/kitty ~/.config/kitty
 ln -s ~/.dotfiles-surface/X/.Xresources ~/.Xresources
 ln -s ~/.dotfiles-surface/fastfetch ~/.config/fastfetch
 brew install fastfetch
+ln -s ~/.dotfiles-surface/eww ~/.config/eww
+ln -s ~/.dotfiles-surface/touchegg ~/.config/touchegg
+~/.dotfiles-surface/scripts/install-extras.sh   # playerctl, touchegg 2, i3lock-color, eww
 ln -s ~/.dotfiles-surface/xdg-desktop-portal ~/.config/xdg-desktop-portal
 # icons + cursor (not in this repo): Gruvbox-Plus-Dark and Bibata-Modern-Amber in ~/.local/share/icons
 ~/.dotfiles-surface/themes/apply.sh gruvbox   # writes and links the GTK files

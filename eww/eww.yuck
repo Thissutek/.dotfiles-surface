@@ -1,0 +1,104 @@
+;; eww dashboard. Toggle: Super+c or click the clock on the bar.
+;; Colours come from colors.scss (written by themes/apply.sh).
+
+;; ---------------------------------------------------------------- data
+(defpoll time     :initial "--:--" :interval "5s"  "date '+%H:%M'")
+(defpoll date     :initial "" :interval "60s" "date '+%A, %d %B'")
+(defpoll uptime   :initial "" :interval "60s" "uptime -p | sed 's/^up //'")
+(defpoll user     :initial "" :interval "1h"  "whoami")
+(defpoll volume   :initial "0" :interval "2s"  "pactl get-sink-volume @DEFAULT_SINK@ | grep -Po '[0-9]+(?=%)' | head -1")
+(defpoll muted    :initial "false" :interval "2s"  "pactl get-sink-mute @DEFAULT_SINK@ | grep -q yes && echo true || echo false")
+(defpoll bright   :initial "0" :interval "5s"  "brightnessctl -m | cut -d, -f4 | tr -d %")
+(defpoll wifi     :initial "false" :interval "5s"  "nmcli radio wifi | grep -q enabled && echo true || echo false")
+(defpoll bt       :initial "false" :interval "5s"  "bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && echo true || echo false")
+(defpoll rotlock  :initial "false" :interval "2s"  "[ -f \"$XDG_RUNTIME_DIR/rotation-locked\" ] && echo true || echo false")
+(defpoll dnd      :initial "false" :interval "2s"  "dunstctl is-paused")
+(deflisten music :initial '{"status":"","title":"","artist":"","art":""}' "~/.config/eww/scripts/music.py")
+
+;; ---------------------------------------------------------------- pieces
+(defwidget header []
+  (box :class "header" :space-evenly false
+    (box :orientation "v" :space-evenly false :hexpand true :halign "start"
+      (label :class "time" :xalign 0 :text time)
+      (label :class "date" :xalign 0 :text date))
+    (box :orientation "v" :space-evenly false :valign "center" :halign "end"
+      (label :class "hello" :xalign 1 :text "hi, ${user}")
+      (label :class "uptime" :xalign 1 :text "up ${uptime}"))))
+
+(defwidget stat [value icon label kind]
+  (box :class "stat ${kind}" :orientation "v" :space-evenly false
+    (circular-progress :class "ring" :value value :thickness 9 :start-at 75 :width 96 :height 96
+      (label :class "stat-icon" :text icon))
+    (label :class "stat-label" :text label)))
+
+(defwidget stats []
+  (box :class "card stats" :spacing 8
+    (stat :kind "cpu"  :icon ""  :value {EWW_CPU.avg}               :label "${round(EWW_CPU.avg, 0)}%")
+    (stat :kind "ram"  :icon "󰍛"  :value {EWW_RAM.used_mem_perc}     :label "${round(EWW_RAM.used_mem_perc, 0)}%")
+    (stat :kind "bat"  :icon "󰁹"  :value {EWW_BATTERY.BAT1.capacity} :label "${EWW_BATTERY.BAT1.capacity}%")
+    (stat :kind "disk" :icon "󰋊" :value {EWW_DISK["/"].used_perc}   :label "${round(EWW_DISK["/"].used_perc, 0)}%")))
+
+(defwidget player []
+  (box :class "card player" :space-evenly false :spacing 18
+    (box :class "art ${music.art == '' ? 'no-art' : ''}" :width 132 :height 132
+         :style {music.art == "" ? "" : "background-image: url('${music.art}');"}
+      (label :class "art-icon" :visible {music.art == ""} :text "󰝚"))
+    (box :orientation "v" :space-evenly false :valign "center" :hexpand true :spacing 4
+      (label :class "song" :xalign 0 :limit-width 26 :text {music.title == "" ? "Nothing playing" : music.title})
+      (label :class "artist" :xalign 0 :limit-width 30 :text {music.artist})
+      (box :class "controls" :halign "start" :space-evenly false :spacing 10
+        (button :class "ctl" :onclick "playerctl previous" "󰒮")
+        (button :class "ctl play" :onclick "playerctl play-pause" {music.status == "Playing" ? "󰏤" : "󰐊"})
+        (button :class "ctl" :onclick "playerctl next" "󰒭")))))
+
+(defwidget tile [on icon label onclick]
+  (button :class "tile ${on ? 'on' : ''}" :onclick onclick
+    (box :orientation "v" :space-evenly false :spacing 4
+      (label :class "tile-icon" :text icon)
+      (label :class "tile-label" :text label))))
+
+(defwidget tiles []
+  (box :class "tiles" :spacing 10
+    (tile :on {wifi}           :icon "󰖩" :label "Wi-Fi"     :onclick "nmcli radio wifi ${wifi ? 'off' : 'on'}")
+    (tile :on {bt}             :icon "󰂯"   :label "Bluetooth" :onclick "bluetoothctl power ${bt ? 'off' : 'on'}")
+    (tile :on {!rotlock}       :icon "󰑸"  :label "Rotate"    :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh")
+    (tile :on {!muted}         :icon {muted ? "󰖁" : "󰕾"} :label "Sound" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle")
+    (tile :on {!dnd}           :icon "󰂚" :label "Alerts"    :onclick "dunstctl set-paused toggle")))
+
+(defwidget slider [icon value onchange]
+  (box :class "slider" :space-evenly false :spacing 14
+    (label :class "slider-icon" :text icon)
+    (scale :hexpand true :min 0 :max 101 :value value :onchange onchange)
+    (label :class "slider-value" :text "${value}%")))
+
+(defwidget sliders []
+  (box :class "card sliders" :orientation "v" :spacing 10
+    (slider :icon {muted ? "󰖁" : "󰕾"} :value volume :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
+    (slider :icon "󰃞" :value bright :onchange "brightnessctl -q set {}%")))
+
+(defwidget powerbar []
+  (box :class "powerbar" :spacing 10
+    (button :class "pw" :onclick "eww close dashboard; ~/.config/i3/lock.sh" "󰌾  Lock")
+    (button :class "pw" :onclick "eww close dashboard; systemctl suspend" "󰤄  Sleep")
+    (button :class "pw danger" :onclick "eww close dashboard; ~/.config/rofi/powermenu.sh" "󰐥  Power")))
+
+;; ---------------------------------------------------------------- window
+(defwidget dashboard []
+  (box :class "dashboard" :orientation "v" :space-evenly false :spacing 16
+    (header)
+    (box :space-evenly false :spacing 16
+      (box :orientation "v" :space-evenly false :spacing 16 :hexpand true
+        (player)
+        (stats))
+      (box :class "card cal" :valign "fill"
+        (calendar :show-details false)))
+    (tiles)
+    (sliders)
+    (powerbar)))
+
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry :x "0px" :y "-40px" :width "1100px" :anchor "center")
+  :stacking "fg"
+  :wm-ignore true
+  (dashboard))

@@ -67,6 +67,27 @@ cat > "$DOT/rofi/colors.rasi" <<EOF
 }
 EOF
 
+# --- eww ------------------------------------------------------------------------
+cat > "$DOT/eww/colors.scss" <<EOF
+// $header
+\$bg: $BG;
+\$bg-dark: $BG_DARK;
+\$surface0: $SURFACE0;
+\$surface1: $SURFACE1;
+\$overlay: $OVERLAY;
+\$fg: $FG;
+\$fg-dim: $FG_DIM;
+\$red: $RED;
+\$orange: $ORANGE;
+\$yellow: $YELLOW;
+\$green: $GREEN;
+\$aqua: $AQUA;
+\$blue: $BLUE;
+\$purple: $PURPLE;
+\$accent: $ACCENT;
+\$accent-alt: $ACCENT_ALT;
+EOF
+
 # --- dunst (drop-in overrides the main dunstrc) ---------------------------
 mkdir -p "$DOT/dunst/dunstrc.d"
 cat > "$DOT/dunst/dunstrc.d/colors.conf" <<EOF
@@ -205,5 +226,6 @@ if [ -n "${DISPLAY:-}" ]; then
     "$DOT/polybar/launch.sh" >/dev/null 2>&1 || true   # locked, so a concurrent i3 restart is harmless
     if pgrep -x dunst >/dev/null; then pkill -x dunst; sleep 0.3; (setsid dunst >/dev/null 2>&1 &); fi
     pgrep -x kitty >/dev/null && pkill -USR1 -x kitty || true
+    [ -x "$HOME/.local/bin/eww" ] && "$HOME/.local/bin/eww" reload >/dev/null 2>&1 || true
 fi
 echo "Applied theme: $name"

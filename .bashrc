@@ -137,3 +137,8 @@ eval "$(zoxide init bash)"
 
 # In kitty, ssh through kitten so remote machines (e.g. the Pi) understand the terminal
 [ "$TERM" = "xterm-kitty" ] && alias ssh="kitten ssh"
+
+# System info when a kitty window opens (not inside tmux or Claude Code's shell)
+if [[ $- == *i* && "$TERM" == "xterm-kitty" && -z "$TMUX" && -z "$CLAUDECODE" ]] && command -v fastfetch >/dev/null; then
+    fastfetch
+fi

@@ -186,6 +186,13 @@ sed -i '/^Xcursor\./d' "$xres" 2>/dev/null || true
 printf 'Xcursor.theme: %s\nXcursor.size: %s\n' "$CURSOR_THEME" "$CURSOR_SIZE" >> "$xres"
 [ -n "${DISPLAY:-}" ] && xrdb -merge "$xres" && xsetroot -cursor_name left_ptr 2>/dev/null || true
 
+# --- fastfetch logo: a square crop of the wallpaper --------------------------
+if [ -f "$WALLPAPER" ] && command -v convert >/dev/null; then
+    side=$(identify -format '%[fx:min(w,h)]' "$WALLPAPER" 2>/dev/null || echo 0)
+    [ "$side" -gt 0 ] && convert "$WALLPAPER" -gravity center -crop "${side}x${side}+0+0" +repage \
+        -resize 600x600 "$DOT/fastfetch/logo.png" 2>/dev/null || true
+fi
+
 # --- wallpaper -------------------------------------------------------------
 if [ -f "$WALLPAPER" ] && command -v nitrogen >/dev/null; then
     nitrogen --set-zoom-fill --save "$WALLPAPER" 2>/dev/null || true
@@ -194,6 +201,7 @@ fi
 # --- reload everything that's running --------------------------------------
 if [ -n "${DISPLAY:-}" ]; then
     i3-msg -q reload 2>/dev/null || true
+    (setsid "$DOT/i3/lock.sh" --prepare >/dev/null 2>&1 &)   # build the lock image in the background
     "$DOT/polybar/launch.sh" >/dev/null 2>&1 || true   # locked, so a concurrent i3 restart is harmless
     if pgrep -x dunst >/dev/null; then pkill -x dunst; sleep 0.3; (setsid dunst >/dev/null 2>&1 &); fi
     pgrep -x kitty >/dev/null && pkill -USR1 -x kitty || true

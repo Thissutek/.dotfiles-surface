@@ -16,6 +16,7 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ~/.config/starship.toml → .dotfiles-surface/starship.toml
 ~/.config/kitty → .dotfiles-surface/kitty
 ~/.Xresources → .dotfiles-surface/X/.Xresources
+~/.config/fastfetch → .dotfiles-surface/fastfetch
 ~/.config/xdg-desktop-portal → .dotfiles-surface/xdg-desktop-portal
 ~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/{settings.ini,gtk.css} → .dotfiles-surface/gtk/ (made by themes/apply.sh)
 
@@ -29,6 +30,8 @@ Dunst notifications and picom compositor (rounded corners, shadows), catppuccin 
 Starship prompt (powerline, follows the theme)
 Kitty terminal with padding, transparency and blur
 GTK apps dark and recoloured from the theme, Gruvbox Plus icons, Bibata Amber cursor
+fastfetch on new kitty windows, with a crop of the wallpaper as its logo
+Lock screen (Super+Shift+x) shows a blurred copy of the wallpaper
 
 
 ## Themes
@@ -69,6 +72,8 @@ ln -s ~/.dotfiles-surface/picom ~/.config/picom
 ln -s ~/.dotfiles-surface/starship.toml ~/.config/starship.toml
 ln -s ~/.dotfiles-surface/kitty ~/.config/kitty
 ln -s ~/.dotfiles-surface/X/.Xresources ~/.Xresources
+ln -s ~/.dotfiles-surface/fastfetch ~/.config/fastfetch
+brew install fastfetch
 ln -s ~/.dotfiles-surface/xdg-desktop-portal ~/.config/xdg-desktop-portal
 # icons + cursor (not in this repo): Gruvbox-Plus-Dark and Bibata-Modern-Amber in ~/.local/share/icons
 ~/.dotfiles-surface/themes/apply.sh gruvbox   # writes and links the GTK files

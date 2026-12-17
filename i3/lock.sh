@@ -7,9 +7,10 @@ color="$(cat ~/.config/i3/lockcolor 2>/dev/null || echo 282828)"
 name="$(cat "$THEMES/current" 2>/dev/null)"
 WALLPAPER=""
 [ -n "$name" ] && [ -f "$THEMES/$name.sh" ] && source "$THEMES/$name.sh"
+source "$HOME/.dotfiles-surface/scripts/current-wallpaper.sh"
 
 size=$(xdpyinfo 2>/dev/null | awk '/dimensions:/ {print $2; exit}')
-img="$HOME/.cache/i3lock/${name:-none}-${size}.png"
+img="$HOME/.cache/i3lock/${name:-none}-$(basename "${WALLPAPER:-none}" | tr -c "A-Za-z0-9._-" _)-${size}.png"
 if [ -n "$size" ] && [ -f "$WALLPAPER" ] && [ ! -f "$img" ] && command -v convert >/dev/null; then
     mkdir -p "$(dirname "$img")"
     # blur at 1/8 size, then scale back up: same look, much faster

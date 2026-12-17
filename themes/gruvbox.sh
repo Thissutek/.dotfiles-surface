@@ -15,3 +15,5 @@ WALLPAPER="$HOME/Pictures/ruins-gruvbox.jpg"
 GTK_THEME="Gruvbox-Yellow-Dark-Medium"   # built into ~/.themes from Fausto-Korpsvart/Gruvbox-GTK-Theme
 ICON_THEME="Gruvbox-Plus-Dark"
 CURSOR_THEME="Bibata-Modern-Amber"
+# Rotating wallpapers (scripts/wallpaper-rotate.sh); WALLPAPER above is the first one
+WALLPAPER_DIR="$HOME/Pictures/gruvbox"

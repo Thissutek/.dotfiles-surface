@@ -44,6 +44,7 @@ Media: now playing on the bar, media keys via playerctl, cava visualiser
 Window animations (picom v13): windows scale in/out, tiles glide, notifications fly in
 Theme picker (Super+Shift+t): hand-made themes, or a theme generated from any wallpaper (wallust)
 Drop-down kitty (Super+`), auto-brightness from the light sensor
+Wallpapers recoloured into Gruvbox (scripts/gruvboxify.sh → ~/Pictures/gruvbox), rotating every 30 min; Super+] for the next one
 Draw on screen with the pen (Super+i toggle, Super+Shift+i clear, Super+u undo)
 Screenshots (Print / Super+Shift+s), emoji (Super+.), clipboard history (Super+Shift+v), calculator (Super+=)
 Login screen (LightDM) and boot splash (Plymouth) in Gruvbox: scripts/install-login-boot.sh, undo with scripts/restore-login-boot.sh

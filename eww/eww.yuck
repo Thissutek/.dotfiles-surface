@@ -105,3 +105,29 @@
   :stacking "fg"
   :wm-ignore true
   (dashboard))
+
+;; ---------------------------------------------------------------- desktop widget
+;; Lives on the wallpaper, behind windows (bottom-left). Opened at login by i3.
+(defpoll dtime :initial "--:--" :interval "5s"  "date '+%H:%M'")
+(defpoll ddate :initial ""      :interval "60s" "date '+%A · %d %B'")
+
+(defwidget desktop []
+  (box :class "desk" :orientation "v" :space-evenly false :halign "start"
+    (label :class "desk-time" :xalign 0 :text dtime)
+    (label :class "desk-date" :xalign 0 :text ddate)
+    (box :class "desk-music" :space-evenly false :spacing 10 :visible {music.status != ""}
+      (label :class "desk-music-icon" :text {music.status == "Playing" ? "󰐊" : "󰏤"})
+      (label :class "desk-music-text" :limit-width 48 :text "${music.title}${music.artist == '' ? '' : '  ·  ' + music.artist}"))
+    (box :class "desk-stats" :space-evenly false :spacing 22
+      (label :class "desk-stat cpu" :text " ${round(EWW_CPU.avg, 0)}%")
+      (label :class "desk-stat ram" :text "󰍛 ${round(EWW_RAM.used_mem_perc, 0)}%")
+      (label :class "desk-stat bat" :text "󰁹 ${EWW_BATTERY.BAT1.capacity}%"))))
+
+(defwindow desktop
+  :monitor 0
+  :geometry (geometry :x "70px" :y "56%" :anchor "top left")
+  :stacking "bg"
+  :windowtype "desktop"
+  :wm-ignore true
+  :focusable false
+  (desktop))

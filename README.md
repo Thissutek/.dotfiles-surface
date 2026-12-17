@@ -6,6 +6,7 @@ Personal dotfiles and system configuration for my Surface Pro running Linux. Thi
 
 This repo is meant to be the **source of truth** for all configs I use on this machine. I use symlinks to keep system files pointing here.
 
+```
 ~/.config/nvim → .dotfiles-surface/nvim
 ~/.tmux.conf → .dotfiles-surface/tmux/.tmux.conf
 ~/.config/polybar → .dotfiles-surface/polybar
@@ -23,14 +24,15 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ~/.config/gromit-mpx.cfg → .dotfiles-surface/gromit-mpx/gromit-mpx.cfg
 ~/.config/xdg-desktop-portal → .dotfiles-surface/xdg-desktop-portal
 ~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/{settings.ini,gtk.css} → .dotfiles-surface/gtk/ (made by themes/apply.sh)
+```
 
 ## Whats Included
-Neovim with custom plugins with catppuccin theme NVchad configs
-Tmux configured with TPM with catppuccin + sane keybinds
+Neovim (NvChad) with custom plugins and the gruvbox theme
+Tmux with TPM, a hand-written gruvbox status bar and sane keybinds
 Polybar riced to match color scheme
 i3wm configured for keyboard-driven workflow
 Rofi used for wifi menu and app launcher via dmenu
-Dunst notifications and picom compositor (rounded corners, shadows), catppuccin themed
+Dunst notifications and picom compositor (rounded corners, shadows), themed by themes/apply.sh
 Starship prompt (powerline, follows the theme)
 Kitty terminal with padding, transparency and blur
 GTK apps dark and recoloured from the theme, Gruvbox Plus icons, Bibata Amber cursor
@@ -99,6 +101,4 @@ ln -s ~/.dotfiles-surface/xdg-desktop-portal ~/.config/xdg-desktop-portal
 ~/.dotfiles-surface/themes/apply.sh gruvbox   # writes and links the GTK files
 
 sudo apt install picom dunst kitty   # compositor, notifications, terminal
-
-
-
+```

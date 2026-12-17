@@ -91,6 +91,8 @@ bindsym $mod+grave exec --no-startup-id ~/.dotfiles-surface/scripts/dropdown.sh
 
 # dashboard (eww): Super+c or click the clock on the bar
 exec --no-startup-id ~/.local/bin/eww daemon
+# desktop widget (big clock, date, music, stats) on the wallpaper
+exec --no-startup-id sh -c 'sleep 2; ~/.local/bin/eww open desktop'
 bindsym $mod+c exec --no-startup-id ~/.config/eww/scripts/toggle.sh
 
 # power menu (lock / suspend / logout / reboot / shutdown)

@@ -11,6 +11,13 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ~/.config/polybar → .dotfiles-surface/polybar
 ~/.config/rofi → .dotfiles-surface/rofi
 ~/.config/i3 → .dotfiles-surface/i3
+~/.config/dunst → .dotfiles-surface/dunst
+~/.config/picom → .dotfiles-surface/picom
+~/.config/starship.toml → .dotfiles-surface/starship.toml
+~/.config/kitty → .dotfiles-surface/kitty
+~/.Xresources → .dotfiles-surface/X/.Xresources
+~/.config/xdg-desktop-portal → .dotfiles-surface/xdg-desktop-portal
+~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/{settings.ini,gtk.css} → .dotfiles-surface/gtk/ (made by themes/apply.sh)
 
 ## Whats Included
 Neovim with custom plugins with catppuccin theme NVchad configs
@@ -18,7 +25,23 @@ Tmux configured with TPM with catppuccin + sane keybinds
 Polybar riced to match color scheme
 i3wm configured for keyboard-driven workflow
 Rofi used for wifi menu and app launcher via dmenu
+Dunst notifications and picom compositor (rounded corners, shadows), catppuccin themed
+Starship prompt (powerline, follows the theme)
+Kitty terminal with padding, transparency and blur
+GTK apps dark and recoloured from the theme, Gruvbox Plus icons, Bibata Amber cursor
 
+
+## Themes
+All colours come from one file per palette in `themes/` (`gruvbox.sh`, `catppuccin-mocha.sh`).
+`themes/apply.sh <name>` writes the colour files for i3, polybar, rofi, dunst, starship,
+kitty and gnome-terminal, sets the matching wallpaper and reloads everything.
+The generated files (`i3/colors.conf`, `polybar/colors.ini`, `rofi/colors.rasi`,
+`dunst/dunstrc.d/colors.conf`, `kitty/colors.conf`) are overwritten on each apply. To add a palette, copy a theme file.
+
+```bash
+~/.dotfiles-surface/themes/apply.sh gruvbox           # current
+~/.dotfiles-surface/themes/apply.sh catppuccin-mocha  # switch back
+```
 
 ## Notes
 Symlinks keep the system clean and everything version controlled.
@@ -41,6 +64,16 @@ ln -s ~/.dotfiles-surface/tmux/.tmux.conf ~/.tmux.conf
 ln -s ~/.dotfiles-surface/polybar ~/.config/polybar
 ln -s ~/.dotfiles-surface/rofi ~/.config/rofi
 ln -s ~/.dotfiles-surface/i3 ~/.config/i3
+ln -s ~/.dotfiles-surface/dunst ~/.config/dunst
+ln -s ~/.dotfiles-surface/picom ~/.config/picom
+ln -s ~/.dotfiles-surface/starship.toml ~/.config/starship.toml
+ln -s ~/.dotfiles-surface/kitty ~/.config/kitty
+ln -s ~/.dotfiles-surface/X/.Xresources ~/.Xresources
+ln -s ~/.dotfiles-surface/xdg-desktop-portal ~/.config/xdg-desktop-portal
+# icons + cursor (not in this repo): Gruvbox-Plus-Dark and Bibata-Modern-Amber in ~/.local/share/icons
+~/.dotfiles-surface/themes/apply.sh gruvbox   # writes and links the GTK files
+
+sudo apt install picom dunst kitty   # compositor, notifications, terminal
 
 
 

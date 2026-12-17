@@ -134,3 +134,6 @@ eval "$(starship init bash)"
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 eval "$(zoxide init bash)"
 
+
+# In kitty, ssh through kitten so remote machines (e.g. the Pi) understand the terminal
+[ "$TERM" = "xterm-kitty" ] && alias ssh="kitten ssh"

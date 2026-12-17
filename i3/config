@@ -9,11 +9,11 @@
 #
 # Please see https://i3wm.org/docs/userguide.html for a complete reference!
 
-set $mod Mod1
+set $mod Mod4
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
-font pango:monospace 12
+font pango:JetBrainsMono Nerd Font 10
 
 # This font is widely installed, provides lots of unicode glyphs, right-to-left
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
@@ -28,18 +28,17 @@ exec --no-startup-id dex --autostart --environment i3
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -c 1d2021 --nofork
+exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/lock.sh --nofork
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
 exec --no-startup-id nm-applet
 
-# Use pactl to adjust volume in PulseAudio.
-set $refresh_i3status killall -SIGUSR1 i3status
-bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
-bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
-bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
-bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+# Use pactl to adjust volume (polybar picks up changes on its own).
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -49,13 +48,13 @@ floating_modifier $mod
 tiling_drag modifier titlebar
 
 # start a terminal
-bindsym $mod+Return exec i3-sensible-terminal
+bindsym $mod+Return exec --no-startup-id kitty
 
 # kill focused window
 bindsym $mod+q kill
 
 # lock screen i3lock
-bindsym $mod+Shift+x exec i3lock -c 1d2021 
+bindsym $mod+Shift+x exec --no-startup-id ~/.config/i3/lock.sh
 
 # rofi-wifi-menu
 bindsym $mod+Shift+w exec --no-startup-id rofi-wifi-menu.sh
@@ -63,11 +62,14 @@ bindsym $mod+Shift+w exec --no-startup-id rofi-wifi-menu.sh
 # rofi-bluetooth
 bindsym $mod+b exec --no-startup-id rofi-bluetooth
 
+# power menu (lock / suspend / logout / reboot / shutdown)
+bindsym $mod+Escape exec --no-startup-id ~/.config/rofi/powermenu.sh
+
 # start dmenu (a program launcher)
 # bindsym $mod+d exec --no-startup-id dmenu_run
 bindsym $mod+d exec --no-startup-id rofi -show drun
 # lazygit
-bindsym $mod+g exec --no-startup-id gnome-terminal -- lazygit
+bindsym $mod+g exec --no-startup-id kitty lazygit
 # A more modern dmenu replacement is rofi:
 # bindcode $mod+40 exec "rofi -modi drun,run -show drun"
 # There also is i3-dmenu-desktop which only displays applications shipping a
@@ -162,7 +164,8 @@ bindsym $mod+Shift+9 move container to workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws10
 
 # reload the configuration file
-bindsym $mod+Shift+c reload # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
+bindsym $mod+Shift+c reload
+# restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
 bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
@@ -199,6 +202,10 @@ bindsym $mod+r mode "resize"
 # bar {
 #         status_command i3status
 # }
+# autorandr settings
+bindsym $mod+Shift+n exec --no-startup-id ~/.local/bin/autorandr mobile
+bindsym $mod+Shift+m exec --no-startup-id ~/.local/bin/autorandr docked
+bindsym $mod+p exec --no-startup-id ~/.local/bin/autorandr --change
 
 bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10%
 bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 10%-
@@ -207,3 +214,27 @@ exec --no-startup-id nitrogen --restore
 
 # polybar
 exec_always --no-startup-id ~/.config/polybar/launch.sh &
+
+# ---------------------------------------------------------------
+# Look & feel. Colours come from themes/apply.sh, see themes/
+# ---------------------------------------------------------------
+default_border pixel 2
+default_floating_border pixel 2
+hide_edge_borders smart
+
+gaps inner 8
+gaps outer 0
+smart_gaps on
+
+include ~/.config/i3/colors.conf
+
+# Small utility windows float instead of tiling
+for_window [class="Pavucontrol"] floating enable
+for_window [class="Nm-connection-editor"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [window_type="dialog"] floating enable
+
+# Notifications (config in ~/.config/dunst)
+exec --no-startup-id dunst
+# Compositor: rounded corners, shadows, no tearing. No-op until picom is installed.
+exec --no-startup-id picom --config ~/.config/picom/picom.conf

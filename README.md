@@ -19,6 +19,8 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ~/.config/fastfetch → .dotfiles-surface/fastfetch
 ~/.config/eww → .dotfiles-surface/eww
 ~/.config/touchegg → .dotfiles-surface/touchegg
+~/.config/wallust → .dotfiles-surface/wallust
+~/.config/gromit-mpx.cfg → .dotfiles-surface/gromit-mpx/gromit-mpx.cfg
 ~/.config/xdg-desktop-portal → .dotfiles-surface/xdg-desktop-portal
 ~/.config/gtk-3.0/settings.ini, ~/.config/gtk-4.0/{settings.ini,gtk.css} → .dotfiles-surface/gtk/ (made by themes/apply.sh)
 
@@ -36,7 +38,13 @@ fastfetch on new kitty windows, with a crop of the wallpaper as its logo
 Lock screen (Super+Shift+x): i3lock-color with a theme-coloured ring and clock over the blurred wallpaper
 eww dashboard (Super+c or click the clock): music, system rings, calendar, toggles, sliders
 Tablet: auto-rotate (Super+o locks it), touchegg gestures (3 fingers: workspaces / launcher)
-Media: now playing on the bar, media keys via playerctl
+Media: now playing on the bar, media keys via playerctl, cava visualiser
+Window animations (picom v13): windows scale in/out, tiles glide, notifications fly in
+Theme picker (Super+Shift+t): hand-made themes, or a theme generated from any wallpaper (wallust)
+Drop-down kitty (Super+`), auto-brightness from the light sensor
+Draw on screen with the pen (Super+i toggle, Super+Shift+i clear, Super+u undo)
+Screenshots (Print / Super+Shift+s), emoji (Super+.), clipboard history (Super+Shift+v), calculator (Super+=)
+Login screen (LightDM) and boot splash (Plymouth) in Gruvbox: scripts/install-login-boot.sh, undo with scripts/restore-login-boot.sh
 
 
 ## Themes
@@ -82,6 +90,10 @@ brew install fastfetch
 ln -s ~/.dotfiles-surface/eww ~/.config/eww
 ln -s ~/.dotfiles-surface/touchegg ~/.config/touchegg
 ~/.dotfiles-surface/scripts/install-extras.sh   # playerctl, touchegg 2, i3lock-color, eww
+~/.dotfiles-surface/scripts/install-extras-2.sh # gromit-mpx, cava, maim, qalc, picom v13, wallust, greenclip
+ln -s ~/.dotfiles-surface/wallust ~/.config/wallust
+ln -s ~/.dotfiles-surface/gromit-mpx/gromit-mpx.cfg ~/.config/gromit-mpx.cfg
+~/.dotfiles-surface/scripts/install-login-boot.sh  # optional: login screen + boot splash (system-level)
 ln -s ~/.dotfiles-surface/xdg-desktop-portal ~/.config/xdg-desktop-portal
 # icons + cursor (not in this repo): Gruvbox-Plus-Dark and Bibata-Modern-Amber in ~/.local/share/icons
 ~/.dotfiles-surface/themes/apply.sh gruvbox   # writes and links the GTK files

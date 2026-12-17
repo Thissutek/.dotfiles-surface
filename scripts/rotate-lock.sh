@@ -6,5 +6,3 @@ if [ -f "$LOCK" ]; then
 else
     touch "$LOCK"; notify-send -a rotation -i rotation-locked-symbolic "Rotation locked" "Super+o to unlock."
 fi
-# refresh the bar icon
-polybar-msg action rotation hook 0 >/dev/null 2>&1 || true

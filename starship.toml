@@ -286,3 +286,13 @@ green = "#98971a"
 sapphire = "#458588"
 lavender = "#83a598"
 crust = "#1d2021"
+# >>> palettes.theme (themes/apply.sh) — generated, do not edit
+[palettes.theme]
+red = "#fb4934"
+peach = "#fe8019"
+yellow = "#fabd2f"
+green = "#b8bb26"
+sapphire = "#83a598"
+lavender = "#d3869b"
+crust = "#1d2021"
+# <<< palettes.theme

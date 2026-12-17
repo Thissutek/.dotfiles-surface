@@ -12,6 +12,7 @@
 (defpoll wifi     :initial "false" :interval "5s"  "nmcli radio wifi | grep -q enabled && echo true || echo false")
 (defpoll bt       :initial "false" :interval "5s"  "bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && echo true || echo false")
 (defpoll rotlock  :initial "false" :interval "2s"  "[ -f \"$XDG_RUNTIME_DIR/rotation-locked\" ] && echo true || echo false")
+(defpoll autobright :initial "true" :interval "2s"  "[ -f \"$XDG_RUNTIME_DIR/auto-brightness-off\" ] && echo false || echo true")
 (defpoll dnd      :initial "false" :interval "2s"  "dunstctl is-paused")
 (deflisten music :initial '{"status":"","title":"","artist":"","art":""}' "~/.config/eww/scripts/music.py")
 
@@ -63,6 +64,8 @@
     (tile :on {bt}             :icon "󰂯"   :label "Bluetooth" :onclick "bluetoothctl power ${bt ? 'off' : 'on'}")
     (tile :on {!rotlock}       :icon "󰑸"  :label "Rotate"    :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh")
     (tile :on {!muted}         :icon {muted ? "󰖁" : "󰕾"} :label "Sound" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle")
+    (tile :on false            :icon "󰏫" :label "Draw"      :onclick "eww close dashboard; gromit-mpx --toggle")
+    (tile :on {autobright}     :icon "󰃠" :label "Auto-dim"  :onclick "~/.dotfiles-surface/scripts/auto-brightness-toggle.sh")
     (tile :on {!dnd}           :icon "󰂚" :label "Alerts"    :onclick "dunstctl set-paused toggle")))
 
 (defwidget slider [icon value onchange]
@@ -74,7 +77,7 @@
 (defwidget sliders []
   (box :class "card sliders" :orientation "v" :spacing 10
     (slider :icon {muted ? "󰖁" : "󰕾"} :value volume :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
-    (slider :icon "󰃞" :value bright :onchange "brightnessctl -q set {}%")))
+    (slider :icon "󰃞" :value bright :onchange "touch $XDG_RUNTIME_DIR/brightness-manual; brightnessctl -q set {}%")))
 
 (defwidget powerbar []
   (box :class "powerbar" :spacing 10

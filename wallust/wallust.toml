@@ -1,0 +1,9 @@
+# wallust: makes a theme from a wallpaper (scripts/wallpaper-picker.sh runs it).
+# lchansi + ansidark16 keeps colours in ANSI order, so red/green/yellow/... stay meaningful.
+backend = "fastresize"
+color_space = "lchansi"
+palette = "ansidark16"
+check_contrast = true
+
+[templates]
+theme = { template = "theme.sh", target = "~/.dotfiles-surface/themes/wallpaper.sh" }

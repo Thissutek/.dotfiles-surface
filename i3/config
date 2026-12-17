@@ -66,6 +66,29 @@ bindsym $mod+b exec --no-startup-id rofi-bluetooth
 exec --no-startup-id ~/.dotfiles-surface/scripts/auto-rotate.sh
 bindsym $mod+o exec --no-startup-id ~/.dotfiles-surface/scripts/rotate-lock.sh
 
+# draw on screen (gromit-mpx): Super+i toggle, Super+Shift+i clear, Super+u undo
+exec --no-startup-id gromit-mpx --key none --undo-key none
+bindsym $mod+i exec --no-startup-id gromit-mpx --toggle
+bindsym $mod+Shift+i exec --no-startup-id gromit-mpx --clear
+bindsym $mod+u exec --no-startup-id gromit-mpx --undo
+
+# screenshots: Print or Super+Shift+s opens the menu
+bindsym Print exec --no-startup-id ~/.dotfiles-surface/scripts/screenshot.sh
+bindsym $mod+Shift+s exec --no-startup-id ~/.dotfiles-surface/scripts/screenshot.sh
+
+# rofi tools: emoji (Super+.), clipboard history (Super+Shift+v), calculator (Super+=)
+exec --no-startup-id ~/.local/bin/greenclip daemon
+bindsym $mod+period exec --no-startup-id ~/.dotfiles-surface/scripts/emoji.sh
+bindsym $mod+Shift+v exec --no-startup-id rofi -modi "clipboard:$HOME/.local/bin/greenclip print" -show clipboard -p "Clipboard" -run-command '{cmd}'
+bindsym $mod+equal exec --no-startup-id ~/.dotfiles-surface/scripts/calc.sh
+
+# theme picker: Super+Shift+t (hand-made themes, or a theme made from any wallpaper)
+bindsym $mod+Shift+t exec --no-startup-id ~/.dotfiles-surface/scripts/wallpaper-picker.sh
+
+# drop-down terminal: Super+` (grave) shows/hides a kitty at the top of the screen
+for_window [class="dropdown"] floating enable, border pixel 2, resize set 80 ppt 45 ppt, move position 10 ppt 3 ppt, move scratchpad, scratchpad show
+bindsym $mod+grave exec --no-startup-id ~/.dotfiles-surface/scripts/dropdown.sh
+
 # dashboard (eww): Super+c or click the clock on the bar
 exec --no-startup-id ~/.local/bin/eww daemon
 bindsym $mod+c exec --no-startup-id ~/.config/eww/scripts/toggle.sh
@@ -221,8 +244,11 @@ bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
 bindsym XF86AudioNext exec --no-startup-id playerctl next
 bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 
-bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +10%
-bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 10%-
+# brightness keys also pause auto-brightness for 10 minutes
+bindsym XF86MonBrightnessUp exec --no-startup-id sh -c 'touch "$XDG_RUNTIME_DIR/brightness-manual"; brightnessctl set +10%'
+bindsym XF86MonBrightnessDown exec --no-startup-id sh -c 'touch "$XDG_RUNTIME_DIR/brightness-manual"; brightnessctl set 10%-'
+# auto-brightness from the light sensor (dashboard tile turns it off)
+exec --no-startup-id ~/.dotfiles-surface/scripts/auto-brightness.sh
 # nitrogen wallpaper
 exec --no-startup-id nitrogen --restore
 
@@ -250,5 +276,5 @@ for_window [window_type="dialog"] floating enable
 
 # Notifications (config in ~/.config/dunst)
 exec --no-startup-id dunst
-# Compositor: rounded corners, shadows, no tearing. No-op until picom is installed.
-exec --no-startup-id picom --config ~/.config/picom/picom.conf
+# Compositor (picom v13 from scripts/install-extras-2.sh): corners, shadows, blur, animations
+exec --no-startup-id ~/.local/bin/picom --config ~/.config/picom/picom.conf

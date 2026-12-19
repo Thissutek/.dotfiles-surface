@@ -1,4 +1,4 @@
-;; eww dashboard. Toggle: Super+c or click the clock on the bar.
+;; Control centre: slides in from the right (picom does the sliding). Toggle: Super+c or click the clock on the bar.
 ;; Colours come from colors.scss (written by themes/apply.sh).
 
 ;; ---------------------------------------------------------------- data
@@ -16,6 +16,8 @@
 (defpoll dnd      :initial "false" :interval "2s"  "dunstctl is-paused")
 (deflisten music :initial '{"status":"","title":"","artist":"","art":""}' "~/.config/eww/scripts/music.py")
 
+(defpoll notifs   :initial "[]" :interval "2s"  "~/.config/eww/scripts/notifications.py")
+
 ;; ---------------------------------------------------------------- pieces
 (defwidget header []
   (box :class "header" :space-evenly false
@@ -26,21 +28,8 @@
       (label :class "hello" :xalign 1 :text "hi, ${user}")
       (label :class "uptime" :xalign 1 :text "up ${uptime}"))))
 
-(defwidget stat [value icon label kind]
-  (box :class "stat ${kind}" :orientation "v" :space-evenly false
-    (circular-progress :class "ring" :value value :thickness 9 :start-at 75 :width 96 :height 96
-      (label :class "stat-icon" :text icon))
-    (label :class "stat-label" :text label)))
-
-(defwidget stats []
-  (box :class "card stats" :spacing 8
-    (stat :kind "cpu"  :icon ""  :value {EWW_CPU.avg}               :label "${round(EWW_CPU.avg, 0)}%")
-    (stat :kind "ram"  :icon "󰍛"  :value {EWW_RAM.used_mem_perc}     :label "${round(EWW_RAM.used_mem_perc, 0)}%")
-    (stat :kind "bat"  :icon "󰁹"  :value {EWW_BATTERY.BAT1.capacity} :label "${EWW_BATTERY.BAT1.capacity}%")
-    (stat :kind "disk" :icon "󰋊" :value {EWW_DISK["/"].used_perc}   :label "${round(EWW_DISK["/"].used_perc, 0)}%")))
-
 (defwidget player []
-  (box :class "card player" :space-evenly false :spacing 18
+  (box :class "card player" :visible {music.status != ""} :space-evenly false :spacing 18
     (box :class "art ${music.art == '' ? 'no-art' : ''}" :width 132 :height 132
          :style {music.art == "" ? "" : "background-image: url('${music.art}');"}
       (label :class "art-icon" :visible {music.art == ""} :text "󰝚"))
@@ -59,14 +48,17 @@
       (label :class "tile-label" :text label))))
 
 (defwidget tiles []
-  (box :class "tiles" :spacing 10
-    (tile :on {wifi}           :icon "󰖩" :label "Wi-Fi"     :onclick "nmcli radio wifi ${wifi ? 'off' : 'on'}")
-    (tile :on {bt}             :icon "󰂯"   :label "Bluetooth" :onclick "bluetoothctl power ${bt ? 'off' : 'on'}")
-    (tile :on {!rotlock}       :icon "󰑸"  :label "Rotate"    :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh")
-    (tile :on {!muted}         :icon {muted ? "󰖁" : "󰕾"} :label "Sound" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle")
-    (tile :on false            :icon "󰏫" :label "Draw"      :onclick "eww close dashboard; gromit-mpx --toggle")
-    (tile :on {autobright}     :icon "󰃠" :label "Auto-dim"  :onclick "~/.dotfiles-surface/scripts/auto-brightness-toggle.sh")
-    (tile :on {!dnd}           :icon "󰂚" :label "Alerts"    :onclick "dunstctl set-paused toggle")))
+  (box :class "tiles" :orientation "v" :spacing 10
+    (box :spacing 10
+      (tile :on {wifi}           :icon "󰖩" :label "Wi-Fi"     :onclick "nmcli radio wifi ${wifi ? 'off' : 'on'}")
+      (tile :on {bt}             :icon "󰂯"   :label "Bluetooth" :onclick "bluetoothctl power ${bt ? 'off' : 'on'}")
+      (tile :on {!rotlock}       :icon "󰑸"  :label "Rotate"    :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh")
+      (tile :on {!muted}         :icon {muted ? "󰖁" : "󰕾"} :label "Sound" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle"))
+    (box :spacing 10
+      (tile :on false            :icon "󰏫" :label "Draw"      :onclick "eww close dashboard; gromit-mpx --toggle")
+      (tile :on {autobright}     :icon "󰃠" :label "Auto-dim"  :onclick "~/.dotfiles-surface/scripts/auto-brightness-toggle.sh")
+      (tile :on {!dnd}           :icon "󰂚" :label "Alerts"    :onclick "dunstctl set-paused toggle")
+      (tile :on false            :icon "󰹑" :label "Screenshot" :onclick "eww close dashboard; ~/.dotfiles-surface/scripts/screenshot.sh &"))))
 
 (defwidget slider [icon value onchange]
   (box :class "slider" :space-evenly false :spacing 14
@@ -85,23 +77,38 @@
     (button :class "pw" :onclick "eww close dashboard; systemctl suspend" "󰤄  Sleep")
     (button :class "pw danger" :onclick "eww close dashboard; ~/.config/rofi/powermenu.sh" "󰐥  Power")))
 
+;; dunst's history: click one to dismiss it
+(defwidget notifications []
+  (box :class "card notifs" :orientation "v" :space-evenly false :spacing 12 :vexpand true
+    (box :space-evenly false
+      (label :class "section" :hexpand true :xalign 0 :text "󰂚  Notifications")
+      (button :class "clear" :visible {arraylength(notifs) > 0} :onclick "dunstctl history-clear; eww update notifs='[]'" "Clear all"))
+    (label :class "empty" :vexpand true :visible {arraylength(notifs) == 0} :text "󰂛  All caught up")
+    (scroll :vscroll true :hscroll false :vexpand true :visible {arraylength(notifs) > 0}
+      (box :orientation "v" :space-evenly false :spacing 10
+        (for n in notifs
+          (button :class "notif" :onclick "dunstctl history-rm ${n.id}; eww poll notifs"
+            (box :orientation "v" :space-evenly false :spacing 4
+              (box :space-evenly false
+                (label :class "n-title" :hexpand true :xalign 0 :limit-width 38 :text {n.title})
+                (label :class "n-age" :xalign 1 :text {n.age}))
+              (label :class "n-body" :visible {n.body != ""} :xalign 0 :limit-width 100 :wrap true :text {n.body}))))))))
+
 ;; ---------------------------------------------------------------- window
 (defwidget dashboard []
   (box :class "dashboard" :orientation "v" :space-evenly false :spacing 16
     (header)
-    (box :space-evenly false :spacing 16
-      (box :orientation "v" :space-evenly false :spacing 16 :hexpand true
-        (player)
-        (stats))
-      (box :class "card cal" :valign "fill"
-        (calendar :show-details false)))
     (tiles)
     (sliders)
+    (player)
+    (notifications)
+    (box :class "card cal"
+      (calendar :show-details false))
     (powerbar)))
 
 (defwindow dashboard
   :monitor 0
-  :geometry (geometry :x "0px" :y "-40px" :width "1100px" :anchor "center")
+  :geometry (geometry :x "-12px" :y "12px" :width "840px" :height "95%" :anchor "top right")
   :stacking "fg"
   :wm-ignore true
   (dashboard))

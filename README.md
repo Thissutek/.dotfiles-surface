@@ -29,16 +29,16 @@ This repo is meant to be the **source of truth** for all configs I use on this m
 ## Whats Included
 Neovim (NvChad) with custom plugins and the gruvbox theme
 Tmux with TPM, a hand-written gruvbox status bar and sane keybinds
-Polybar riced to match color scheme
+Polybar as floating pills; workspaces show icons for their open apps (scripts/workspaces.py)
 i3wm configured for keyboard-driven workflow
-Rofi used for wifi menu and app launcher via dmenu
+Rofi for menus, and an app launcher with a wallpaper banner and icon grid (Super+d, scripts/launcher.sh)
 Dunst notifications and picom compositor (rounded corners, shadows), themed by themes/apply.sh
-Starship prompt (powerline, follows the theme)
+Starship prompt (two lines, follows the theme)
 Kitty terminal with padding, transparency and blur
 GTK apps dark and recoloured from the theme, Gruvbox Plus icons, Bibata Amber cursor
 fastfetch on new kitty windows, with a crop of the wallpaper as its logo
 Lock screen (Super+Shift+x): i3lock-color with a theme-coloured ring and clock over the blurred wallpaper
-eww dashboard (Super+c or click the clock): music, system rings, calendar, toggles, sliders
+eww control centre (Super+c or click the clock), slides in from the right: toggles, sliders, music, notification history, calendar
 Tablet: auto-rotate (Super+o locks it), touchegg gestures (3 fingers: workspaces / launcher)
 Media: media keys via playerctl (song and visualiser are on the music card)
 Window animations (picom v13): windows scale in/out, tiles glide, notifications fly in

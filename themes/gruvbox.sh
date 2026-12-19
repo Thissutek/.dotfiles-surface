@@ -9,7 +9,6 @@ ACCENT_ALT="#fe8019"    # highlights / selection
 # Terminal ANSI 0-15
 ANSI=("#282828" "#cc241d" "#98971a" "#d79921" "#458588" "#b16286" "#689d6a" "#a89984"
       "#928374" "#fb4934" "#b8bb26" "#fabd2f" "#83a598" "#d3869b" "#8ec07c" "#ebdbb2")
-STARSHIP_PALETTE="gruvbox"
 WALLPAPER="$HOME/Pictures/ruins-gruvbox.jpg"
 # Apps
 GTK_THEME="Gruvbox-Yellow-Dark-Medium"   # built into ~/.themes from Fausto-Korpsvart/Gruvbox-GTK-Theme

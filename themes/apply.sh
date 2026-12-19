@@ -112,23 +112,20 @@ $header
 EOF
 
 # --- starship -------------------------------------------------------------------
-# Hand-made palettes live in starship.toml; [palettes.theme] is rewritten here from the
-# current theme, for themes (like wallpaper ones) that set STARSHIP_PALETTE="theme".
+# [palettes.theme] in starship.toml is rewritten here from the current theme.
 sf="$DOT/starship.toml"
 sed -i '/^# >>> palettes.theme (themes\/apply.sh)/,/^# <<< palettes.theme/d' "$sf"
 cat >> "$sf" <<EOF
 # >>> palettes.theme (themes/apply.sh) — generated, do not edit
 [palettes.theme]
 red = "$RED"
-peach = "$ORANGE"
+orange = "$ORANGE"
 yellow = "$YELLOW"
 green = "$GREEN"
-sapphire = "$BLUE"
-lavender = "$PURPLE"
-crust = "$BG_DARK"
+blue = "$BLUE"
+gray = "$FG_DIM"
 # <<< palettes.theme
 EOF
-sed -i "s/^palette = .*/palette = '$STARSHIP_PALETTE'/" "$sf"
 
 # --- kitty (only once it's installed) --------------------------------------
 if [ -d "$DOT/kitty" ]; then

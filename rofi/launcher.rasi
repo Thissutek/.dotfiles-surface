@@ -1,0 +1,68 @@
+/* App launcher (scripts/launcher.sh): wallpaper banner with the search box on it, icon grid below. */
+@import "~/.config/rofi/colors.rasi"
+
+configuration {
+    modi: "drun,run,window";
+    drun-display-format: "{name}";
+    display-drun:   "󰀻";
+    display-run:    "󰆍";
+    display-window: "󰖯";
+}
+
+* {
+    font:             "JetBrainsMono Nerd Font 11";
+    background-color: transparent;
+    text-color:       @fg;
+    spacing:          0;
+}
+
+window {
+    width:            1304px;
+    border:           2px;
+    border-color:     @accent;
+    border-radius:    22px;
+    background-color: @bg;
+}
+
+mainbox { children: [ banner, listview ]; }
+
+banner {
+    expand:           false;
+    orientation:      vertical;
+    children:         [ dummy, controls ];
+    padding:          36px;
+    background-color: @bg-dark;
+}
+dummy { expand: true; padding: 95px; }
+
+controls { expand: false; orientation: horizontal; spacing: 18px; children: [ inputbar, mode-switcher ]; }
+
+inputbar {
+    expand:           true;
+    children:         [ textbox-search, entry ];
+    background-color: @bg;
+    border-radius:    40px;
+    padding:          20px 30px;
+    spacing:          18px;
+}
+textbox-search { expand: false; str: "󰍉"; text-color: @accent-alt; vertical-align: 0.5; }
+entry { expand: true; placeholder: "Search apps…"; placeholder-color: @fg-dim; vertical-align: 0.5; }
+
+mode-switcher { expand: false; spacing: 12px; }
+button { padding: 20px 28px; border-radius: 40px; background-color: @bg; text-color: @fg-dim; cursor: pointer; }
+button selected { background-color: @accent; text-color: @bg; }
+
+listview {
+    columns:      5;
+    lines:        3;
+    fixed-height: true;
+    scrollbar:    false;
+    spacing:      12px;
+    padding:      28px;
+}
+
+element { orientation: vertical; padding: 24px 12px; spacing: 14px; border-radius: 16px; cursor: pointer; }
+element selected.normal, element selected.active { background-color: @surface0; }
+element selected.normal { text-color: @accent-alt; }
+element-icon { size: 96px; horizontal-align: 0.5; cursor: inherit; }
+element-text { text-color: inherit; horizontal-align: 0.5; cursor: inherit; }

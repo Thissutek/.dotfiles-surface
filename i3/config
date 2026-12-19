@@ -109,6 +109,11 @@ bindsym $mod+bracketright exec --no-startup-id ~/.dotfiles-surface/scripts/wallp
 #? Theme picker
 bindsym $mod+Shift+t exec --no-startup-id ~/.dotfiles-surface/scripts/wallpaper-picker.sh
 
+# workspace overview (World Map): Super+Tab or three fingers down
+exec --no-startup-id ~/.dotfiles-surface/scripts/overview.py
+#? Workspace overview
+bindsym $mod+Tab exec --no-startup-id ~/.dotfiles-surface/scripts/overview.py toggle
+
 # drop-down terminal: Super+` (grave) shows/hides a kitty at the top of the screen
 for_window [class="dropdown"] floating enable, border pixel 2, resize set 80 ppt 45 ppt, move position 10 ppt 3 ppt, move scratchpad, scratchpad show
 #? Drop-down terminal

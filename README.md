@@ -58,7 +58,8 @@ Login screen (LightDM) and boot splash (Plymouth) in Gruvbox: scripts/install-lo
 ## Themes
 All colours come from one file per palette in `themes/` (`gruvbox.sh`, `catppuccin-mocha.sh`).
 `final-fantasy.sh` is Gruvbox as a Final Fantasy menu (`LOOK="ff"`): its own eww bar and control centre, rofi menus
-(`rofi/ff.rasi`), dunst boxes and pixel wallpapers (`scripts/pixelate.sh ~/Pictures/gruvbox ~/Pictures/gruvbox-pixel`).
+(`rofi/ff.rasi`), dunst boxes pixel wallpapers (`scripts/pixelate.sh ~/Pictures/gruvbox ~/Pictures/gruvbox-pixel`),
+a "Continue" lock screen (`i3/lock.sh`) and a character sheet in new terminals (`scripts/greeting.py`).
 Pick one with Super+Shift+t, or:
 `themes/apply.sh <name>` writes the colour files for i3, polybar, rofi, dunst, starship,
 kitty, gnome-terminal, tmux, btop and the on-screen keyboard, sets the matching wallpaper and reloads everything.
@@ -75,6 +76,8 @@ The generated files (`i3/colors.conf`, `polybar/colors.ini`, `rofi/colors.rasi`,
 Symlinks keep the system clean and everything version controlled.
 
 Scripts for tmux sessions (like start-next-app.sh) live in scripts/.
+
+Workspace overview (every theme): Super+Tab or three fingers down, `scripts/overview.py`.
 
 Separate dotfiles repos are maintained for other devices to keep setups clean.
 

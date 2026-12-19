@@ -140,5 +140,6 @@ eval "$(zoxide init bash)"
 
 # System info when a kitty window opens (not inside tmux or Claude Code's shell)
 if [[ $- == *i* && "$TERM" == "xterm-kitty" && -z "$TMUX" && -z "$CLAUDECODE" ]] && command -v fastfetch >/dev/null; then
-    fastfetch
+    if [ "$(cat ~/.dotfiles-surface/themes/current 2>/dev/null)" = final-fantasy ]; then ~/.dotfiles-surface/scripts/greeting.py
+    else fastfetch; fi
 fi

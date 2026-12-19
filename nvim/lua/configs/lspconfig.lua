@@ -1,45 +1,9 @@
--- load defaults i.e lua_lsp
+-- load defaults i.e lua_lsp (also sets capabilities, on_init and keymaps for every server)
 require("nvchad.configs.lspconfig").defaults()
 
-local lspconfig = require "lspconfig"
+vim.lsp.config("pyright", { filetypes = { "python" } })
 
--- EXAMPLE
-local servers = { "html", "cssls", "ts_ls", "pyright", "gopls" }
-local nvlsp = require "nvchad.configs.lspconfig"
-
--- lsps with default config
-for _, lsp in ipairs(servers) do
-  lspconfig[lsp].setup {
-    on_attach = nvlsp.on_attach,
-    on_init = nvlsp.on_init,
-    capabilities = nvlsp.capabilities,
-  }
-end
-
--- configuring single server, example: typescript
-lspconfig.ts_ls.setup {
-  on_attach = nvlsp.on_attach,
-  on_init = nvlsp.on_init,
-  capabilities = nvlsp.capabilities,
-}
-
-lspconfig.eslint.setup {
-  --- ...
-  on_attach = function(client, bufnr)
-    vim.api.nvim_create_autocmd("BufWritePre", {
-      buffer = bufnr,
-      command = "EslintFixAll",
-    })
-  end,
-}
-
-lspconfig.pyright.setup {
-  on_attach = on_attach,
-  capabilities = capabilities,
-  filetypes = { "python" },
-}
-
-lspconfig.gopls.setup {
+vim.lsp.config("gopls", {
   settings = {
     gopls = {
       analyses = {
@@ -49,4 +13,20 @@ lspconfig.gopls.setup {
       gofumpt = true,
     },
   },
-}
+})
+
+-- eslint: fix everything on save (the base on_attach creates :LspEslintFixAll)
+local eslint_on_attach = vim.lsp.config.eslint.on_attach
+vim.lsp.config("eslint", {
+  on_attach = function(client, bufnr)
+    if eslint_on_attach then
+      eslint_on_attach(client, bufnr)
+    end
+    vim.api.nvim_create_autocmd("BufWritePre", {
+      buffer = bufnr,
+      command = "LspEslintFixAll",
+    })
+  end,
+})
+
+vim.lsp.enable { "html", "cssls", "ts_ls", "pyright", "gopls", "eslint" }

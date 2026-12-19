@@ -8,10 +8,11 @@ local M = {}
 M.base46 = {
   theme = "gruvbox",
 
-  -- hl_override = {
-  -- 	Comment = { italic = true },
-  -- 	["@comment"] = { italic = true },
-  -- },
+  -- newer base46 made comments too dark to read comfortably; keep the previous grey
+  hl_override = {
+    Comment = { fg = "#656565" },
+    ["@comment"] = { fg = "#656565" },
+  },
 }
 
 M.nvdash = { load_on_startup = true }

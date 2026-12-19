@@ -227,7 +227,106 @@ fi
 xres="$DOT/X/.Xresources"   # ~/.Xresources links here; edit the real file so the link survives
 sed -i '/^Xcursor\./d' "$xres" 2>/dev/null || true
 printf 'Xcursor.theme: %s\nXcursor.size: %s\n' "$CURSOR_THEME" "$CURSOR_SIZE" >> "$xres"
+# on-screen keyboard (svkbd reads its colours from here)
+sed -i '/^svkbd\./d' "$xres" 2>/dev/null || true
+cat >> "$xres" <<EOF
+svkbd.font: JetBrainsMono Nerd Font:bold:size=12
+svkbd.background: $SURFACE0
+svkbd.foreground: $FG_DIM
+svkbd.shiftbackground: $SURFACE0
+svkbd.shiftforeground: $ACCENT
+svkbd.ABCbackground: $SURFACE1
+svkbd.ABCforeground: $FG
+svkbd.ABCshiftbackground: $SURFACE1
+svkbd.ABCshiftforeground: $ACCENT
+svkbd.pressbackground: $ACCENT
+svkbd.pressforeground: $BG
+svkbd.pressshiftbackground: $ACCENT
+svkbd.pressshiftforeground: $BG
+svkbd.highlightbackground: $ACCENT_ALT
+svkbd.highlightforeground: $BG
+svkbd.highlightshiftbackground: $ACCENT_ALT
+svkbd.highlightshiftforeground: $BG
+svkbd.overlaybackground: $BG_DARK
+svkbd.overlayforeground: $FG
+svkbd.overlayshiftbackground: $BG_DARK
+svkbd.overlayshiftforeground: $ACCENT
+svkbd.windowbackground: $BG
+svkbd.windowforeground: $FG
+EOF
 [ -n "${DISPLAY:-}" ] && xrdb -merge "$xres" && xsetroot -cursor_name left_ptr 2>/dev/null || true
+
+# --- tmux (sourced by .tmux.conf) ------------------------------------------------
+cat > "$DOT/tmux/colors.conf" <<EOF
+$header
+set -g status-style "bg=$BG,fg=$FG"
+set -g status-left-length 100
+set -g status-right-length 100
+set -g status-left ""
+set -g window-status-separator " "
+set -g window-status-format "#[fg=$SURFACE0,bg=$BG]#[fg=$FG_DIM,bg=$SURFACE0] #I #W #[fg=$SURFACE0,bg=$BG]"
+set -g window-status-current-format "#[fg=$ACCENT,bg=$BG]#[fg=$BG,bg=$ACCENT,bold] #I #W #[fg=$ACCENT,bg=$BG,nobold]"
+set -g status-right "#[fg=$BLUE]󰩶 #{pane_current_command}  #[fg=$SURFACE0]#[fg=$BG,bg=$ACCENT_ALT,bold]  #S #[fg=$ACCENT_ALT,bg=$BG,nobold] #[fg=$SURFACE0]#[fg=$FG,bg=$SURFACE0] 󰅐 #(uptime -p | sed 's/up //') #[fg=$SURFACE0,bg=$BG]"
+set -g pane-border-style "fg=$SURFACE0"
+set -g pane-active-border-style "fg=$ACCENT"
+set -g message-style "bg=$ACCENT,fg=$BG"
+set -g message-command-style "bg=$SURFACE0,fg=$FG"
+set -g mode-style "bg=$SURFACE1,fg=$YELLOW"
+set -g clock-mode-colour "$ACCENT"
+EOF
+
+# --- btop ------------------------------------------------------------------------
+# btop rewrites btop.conf when it quits, so only the theme lives in this repo
+mkdir -p "$DOT/btop" "$HOME/.config/btop/themes"
+cat > "$DOT/btop/surface.theme" <<EOF
+$header
+theme[main_bg]="$BG"
+theme[main_fg]="$FG"
+theme[title]="$FG"
+theme[hi_fg]="$ACCENT_ALT"
+theme[selected_bg]="$SURFACE1"
+theme[selected_fg]="$FG"
+theme[inactive_fg]="$OVERLAY"
+theme[graph_text]="$FG_DIM"
+theme[meter_bg]="$SURFACE0"
+theme[proc_misc]="$AQUA"
+theme[cpu_box]="$ACCENT"
+theme[mem_box]="$GREEN"
+theme[net_box]="$PURPLE"
+theme[proc_box]="$BLUE"
+theme[div_line]="$SURFACE1"
+theme[temp_start]="$GREEN"
+theme[temp_mid]="$YELLOW"
+theme[temp_end]="$RED"
+theme[cpu_start]="$GREEN"
+theme[cpu_mid]="$YELLOW"
+theme[cpu_end]="$RED"
+theme[free_start]="$GREEN"
+theme[free_mid]="$GREEN"
+theme[free_end]="$AQUA"
+theme[cached_start]="$BLUE"
+theme[cached_mid]="$BLUE"
+theme[cached_end]="$AQUA"
+theme[available_start]="$YELLOW"
+theme[available_mid]="$YELLOW"
+theme[available_end]="$ORANGE"
+theme[used_start]="$GREEN"
+theme[used_mid]="$YELLOW"
+theme[used_end]="$RED"
+theme[download_start]="$AQUA"
+theme[download_mid]="$BLUE"
+theme[download_end]="$PURPLE"
+theme[upload_start]="$YELLOW"
+theme[upload_mid]="$ORANGE"
+theme[upload_end]="$RED"
+theme[process_start]="$GREEN"
+theme[process_mid]="$YELLOW"
+theme[process_end]="$RED"
+EOF
+ln -sfn "$DOT/btop/surface.theme" "$HOME/.config/btop/themes/surface.theme"
+bc="$HOME/.config/btop/btop.conf"
+if [ -f "$bc" ]; then sed -i "s|^color_theme = .*|color_theme = \"$HOME/.config/btop/themes/surface.theme\"|" "$bc"
+else echo "color_theme = \"$HOME/.config/btop/themes/surface.theme\"" > "$bc"; fi
 
 # --- fastfetch logo: a square crop of the wallpaper --------------------------
 if [ -f "$WALLPAPER" ] && command -v convert >/dev/null; then
@@ -247,7 +346,13 @@ if [ -n "${DISPLAY:-}" ]; then
     (setsid "$DOT/i3/lock.sh" --prepare >/dev/null 2>&1 &)   # build the lock image in the background
     "$DOT/polybar/launch.sh" >/dev/null 2>&1 || true   # locked, so a concurrent i3 restart is harmless
     if pgrep -x dunst >/dev/null; then pkill -x dunst; sleep 0.3; (setsid dunst >/dev/null 2>&1 &); fi
+    pkill -USR1 -u "$UID" -f "^python3 $DOT/scripts/music-widget.py" || true   # new colours
+    tmux source-file "$DOT/tmux/colors.conf" 2>/dev/null || true   # only if tmux is running
     pgrep -x kitty >/dev/null && pkill -USR1 -x kitty || true
-    [ -x "$HOME/.local/bin/eww" ] && "$HOME/.local/bin/eww" reload >/dev/null 2>&1 || true
+    if [ -x "$HOME/.local/bin/eww" ]; then
+        "$HOME/.local/bin/eww" reload >/dev/null 2>&1 || true
+        # reloading re-creates the desktop widget on top of everything; push it back down
+        (sleep 1; "$DOT/scripts/desktop-widget.sh" >/dev/null 2>&1) || true
+    fi
 fi
 echo "Applied theme: $name"

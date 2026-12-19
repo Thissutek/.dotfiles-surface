@@ -38,3 +38,12 @@
 
 [urgency_critical]
     timeout = 0
+
+# volume / brightness pop-ups (scripts/osd.sh): brief, not kept in history, shown even in do-not-disturb
+[osd]
+    appname = "osd"
+    format = "<b>%s</b>"
+    timeout = 1500ms
+    history_ignore = yes
+    set_transient = yes
+    override_pause_level = 100

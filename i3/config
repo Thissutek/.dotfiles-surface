@@ -35,10 +35,14 @@ exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/lock.sh --no
 exec --no-startup-id nm-applet
 
 # Use pactl to adjust volume (polybar picks up changes on its own).
-bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5%
-bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5%
-bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle
-bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle
+#? Volume up
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh volume +5%
+#? Volume down
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh volume -5%
+#? Mute
+bindsym XF86AudioMute exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh volume mute
+#? Mute microphone
+bindsym XF86AudioMicMute exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh mic
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -48,64 +52,101 @@ floating_modifier $mod
 tiling_drag modifier titlebar
 
 # start a terminal
+#? Terminal
 bindsym $mod+Return exec --no-startup-id kitty
 
 # kill focused window
+#? Close window
 bindsym $mod+q kill
 
 # lock screen i3lock
+#? Lock screen
 bindsym $mod+Shift+x exec --no-startup-id ~/.config/i3/lock.sh
 
 # rofi-wifi-menu
+#? Wi-Fi menu
 bindsym $mod+Shift+w exec --no-startup-id rofi-wifi-menu.sh
 
 # rofi-bluetooth
+#? Bluetooth menu
 bindsym $mod+b exec --no-startup-id rofi-bluetooth
 
 # tablet: auto-rotate with the accelerometer; Super+o locks/unlocks rotation
 exec --no-startup-id ~/.dotfiles-surface/scripts/auto-rotate.sh
+#? Lock / unlock screen rotation
 bindsym $mod+o exec --no-startup-id ~/.dotfiles-surface/scripts/rotate-lock.sh
 
 # draw on screen (gromit-mpx): Super+i toggle, Super+Shift+i clear, Super+u undo
 exec --no-startup-id gromit-mpx --key none --undo-key none
+#? Draw on screen
 bindsym $mod+i exec --no-startup-id gromit-mpx --toggle
+#? Clear drawing
 bindsym $mod+Shift+i exec --no-startup-id gromit-mpx --clear
+#? Undo last stroke
 bindsym $mod+u exec --no-startup-id gromit-mpx --undo
 
 # screenshots: Print or Super+Shift+s opens the menu
+#? Screenshot menu
 bindsym Print exec --no-startup-id ~/.dotfiles-surface/scripts/screenshot.sh
+#? Screenshot menu
 bindsym $mod+Shift+s exec --no-startup-id ~/.dotfiles-surface/scripts/screenshot.sh
 
 # rofi tools: emoji (Super+.), clipboard history (Super+Shift+v), calculator (Super+=)
 exec --no-startup-id ~/.local/bin/greenclip daemon
+#? Emoji picker
 bindsym $mod+period exec --no-startup-id ~/.dotfiles-surface/scripts/emoji.sh
+#? Clipboard history
 bindsym $mod+Shift+v exec --no-startup-id rofi -modi "clipboard:$HOME/.local/bin/greenclip print" -show clipboard -p "Clipboard" -run-command '{cmd}'
+#? Calculator
 bindsym $mod+equal exec --no-startup-id ~/.dotfiles-surface/scripts/calc.sh
 
 # rotating wallpapers (every 30 min from the theme's WALLPAPER_DIR); Super+] = next now
 exec --no-startup-id ~/.dotfiles-surface/scripts/wallpaper-rotate.sh
+#? Next wallpaper
 bindsym $mod+bracketright exec --no-startup-id ~/.dotfiles-surface/scripts/wallpaper-rotate.sh --next
 
 # theme picker: Super+Shift+t (hand-made themes, or a theme made from any wallpaper)
+#? Theme picker
 bindsym $mod+Shift+t exec --no-startup-id ~/.dotfiles-surface/scripts/wallpaper-picker.sh
 
 # drop-down terminal: Super+` (grave) shows/hides a kitty at the top of the screen
 for_window [class="dropdown"] floating enable, border pixel 2, resize set 80 ppt 45 ppt, move position 10 ppt 3 ppt, move scratchpad, scratchpad show
+#? Drop-down terminal
 bindsym $mod+grave exec --no-startup-id ~/.dotfiles-surface/scripts/dropdown.sh
 
 # dashboard (eww): Super+c or click the clock on the bar
 exec --no-startup-id ~/.local/bin/eww daemon
-# desktop widget (big clock, date, music, stats) on the wallpaper
+# desktop cards on the wallpaper: clock, weather
 exec --no-startup-id sh -c 'sleep 2; ~/.dotfiles-surface/scripts/desktop-widget.sh'
+#? Dashboard
 bindsym $mod+c exec --no-startup-id ~/.config/eww/scripts/toggle.sh
 
+# music card on the wallpaper: Super+m steps through waves / bars / ring / off
+exec --no-startup-id ~/.dotfiles-surface/scripts/music-widget.sh start
+#? Music widget style
+bindsym $mod+m exec --no-startup-id ~/.dotfiles-surface/scripts/music-widget.sh next
+
+# on-screen keyboard (also the keyboard button on the bar)
+#? On-screen keyboard
+bindsym $mod+Shift+b exec --no-startup-id ~/.dotfiles-surface/scripts/keyboard.sh
+
+# shortcut cheat sheet, built from this file ("#?" lines are the descriptions)
+#? This cheat sheet
+bindsym $mod+slash exec --no-startup-id ~/.dotfiles-surface/scripts/shortcuts.py
+
+# low battery / charger notifications
+exec --no-startup-id ~/.dotfiles-surface/scripts/battery-watch.sh
+
 # power menu (lock / suspend / logout / reboot / shutdown)
+#? Power menu
 bindsym $mod+Escape exec --no-startup-id ~/.config/rofi/powermenu.sh
 
 # start dmenu (a program launcher)
 # bindsym $mod+d exec --no-startup-id dmenu_run
+#? App launcher
 bindsym $mod+d exec --no-startup-id rofi -show drun
 # lazygit
+#? Lazygit
 bindsym $mod+g exec --no-startup-id kitty lazygit
 # A more modern dmenu replacement is rofi:
 # bindcode $mod+40 exec "rofi -modi drun,run -show drun"
@@ -138,26 +179,35 @@ bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
 # split in horizontal orientation
+#? Split side by side
 bindsym $mod+h split h
 
 # split in vertical orientation
+#? Split top and bottom
 bindsym $mod+v split v
 
 # enter fullscreen mode for the focused container
+#? Fullscreen
 bindsym $mod+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
+#? Stacked layout
 bindsym $mod+s layout stacking
+#? Tabbed layout
 bindsym $mod+w layout tabbed
+#? Split layout
 bindsym $mod+e layout toggle split
 
 # toggle tiling / floating
+#? Float / tile window
 bindsym $mod+Shift+space floating toggle
 
 # change focus between tiling / floating windows
+#? Focus floating / tiled windows
 bindsym $mod+space focus mode_toggle
 
 # focus the parent container
+#? Focus parent container
 bindsym $mod+a focus parent
 
 # focus the child container
@@ -201,10 +251,13 @@ bindsym $mod+Shift+9 move container to workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws10
 
 # reload the configuration file
+#? Reload i3 config
 bindsym $mod+Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
+#? Restart i3
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
+#? Log out
 bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
 
 # resize window (you can also use the mouse for that)
@@ -232,6 +285,7 @@ mode "resize" {
         bindsym $mod+r mode "default"
 }
 
+#? Resize mode
 bindsym $mod+r mode "resize"
 
 # Start i3bar to display a workspace bar (plus the system information i3status
@@ -240,23 +294,33 @@ bindsym $mod+r mode "resize"
 #         status_command i3status
 # }
 # autorandr settings
+#? Display: laptop only
 bindsym $mod+Shift+n exec --no-startup-id ~/.local/bin/autorandr mobile
+#? Display: docked
 bindsym $mod+Shift+m exec --no-startup-id ~/.local/bin/autorandr docked
+#? Display: detect
 bindsym $mod+p exec --no-startup-id ~/.local/bin/autorandr --change
 
 # media keys (any MPRIS player: Spotify, browsers, …)
+#? Play / pause
 bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+#? Play / pause
 bindsym XF86AudioPause exec --no-startup-id playerctl play-pause
+#? Next song
 bindsym XF86AudioNext exec --no-startup-id playerctl next
+#? Previous song
 bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 
 # brightness keys also pause auto-brightness for 10 minutes
-bindsym XF86MonBrightnessUp exec --no-startup-id sh -c 'touch "$XDG_RUNTIME_DIR/brightness-manual"; brightnessctl set +10%'
-bindsym XF86MonBrightnessDown exec --no-startup-id sh -c 'touch "$XDG_RUNTIME_DIR/brightness-manual"; brightnessctl set 10%-'
+#? Brightness up
+bindsym XF86MonBrightnessUp exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh brightness +10%
+#? Brightness down
+bindsym XF86MonBrightnessDown exec --no-startup-id ~/.dotfiles-surface/scripts/osd.sh brightness 10%-
 # auto-brightness from the light sensor (dashboard tile turns it off)
 exec --no-startup-id ~/.dotfiles-surface/scripts/auto-brightness.sh
 # nitrogen wallpaper
-exec --no-startup-id nitrogen --restore
+# (retried: it can crash with BadWindow while other startup programs open and close windows)
+exec --no-startup-id sh -c 'for i in 1 2 3 4 5; do nitrogen --restore && break; sleep 1; done'
 
 # polybar
 exec_always --no-startup-id ~/.config/polybar/launch.sh &

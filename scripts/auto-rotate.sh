@@ -27,6 +27,8 @@ rotate() {
         run xinput map-to-output "$dev" "$OUTPUT" 2>/dev/null
     done
     run nitrogen --restore
+    run "$HOME/.dotfiles-surface/scripts/keyboard.sh" refresh
+    run "$HOME/.dotfiles-surface/scripts/desktop-widget.sh" >/dev/null 2>&1   # back into the corners
 }
 
 monitor-sensor --accel | while read -r line; do

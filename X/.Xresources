@@ -1,3 +1,26 @@
 Xft.dpi: 190
 Xcursor.theme: Bibata-Modern-Amber
 Xcursor.size: 40
+svkbd.font: JetBrainsMono Nerd Font:bold:size=12
+svkbd.background: #3c3836
+svkbd.foreground: #a89984
+svkbd.shiftbackground: #3c3836
+svkbd.shiftforeground: #d79921
+svkbd.ABCbackground: #504945
+svkbd.ABCforeground: #ebdbb2
+svkbd.ABCshiftbackground: #504945
+svkbd.ABCshiftforeground: #d79921
+svkbd.pressbackground: #d79921
+svkbd.pressforeground: #282828
+svkbd.pressshiftbackground: #d79921
+svkbd.pressshiftforeground: #282828
+svkbd.highlightbackground: #fe8019
+svkbd.highlightforeground: #282828
+svkbd.highlightshiftbackground: #fe8019
+svkbd.highlightshiftforeground: #282828
+svkbd.overlaybackground: #1d2021
+svkbd.overlayforeground: #ebdbb2
+svkbd.overlayshiftbackground: #1d2021
+svkbd.overlayshiftforeground: #d79921
+svkbd.windowbackground: #282828
+svkbd.windowforeground: #ebdbb2

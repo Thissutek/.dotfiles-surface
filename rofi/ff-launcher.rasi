@@ -1,0 +1,11 @@
+/* App launcher as the Items menu (scripts/launcher.sh, themes with LOOK="ff"). */
+@import "~/.config/rofi/theme.rasi"
+configuration {
+    modi: "drun";
+    drun-display-format: "{name}";
+    display-drun: "Items";
+    sidebar-mode: false;
+}
+window   { width: 1300px; }
+mainbox  { children: [ inputbar, listview ]; }
+listview { columns: 2; lines: 9; spacing: 4px 20px; }

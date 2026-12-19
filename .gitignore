@@ -1,2 +1,3 @@
 # Regenerated every time a wallpaper is picked (scripts/wallpaper-picker.sh)
 themes/wallpaper.sh
+__pycache__/

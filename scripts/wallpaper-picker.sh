@@ -8,7 +8,7 @@ mkdir -p "$THUMBS"
 
 entries() {
     # hand-made themes first, shown with their own wallpaper
-    for t in gruvbox catppuccin-mocha; do
+    for t in gruvbox final-fantasy catppuccin-mocha; do
         wp=$(WALLPAPER=""; source "$THEMES/$t.sh"; echo "$WALLPAPER")
         printf '★ %s\0icon\x1f%s\n' "$t" "$(thumb "$wp")"
     done

@@ -12,6 +12,7 @@ name="${1:-$(cat "$THEMES/current" 2>/dev/null || echo gruvbox)}"
 [ -f "$THEMES/$name.sh" ] || { echo "No theme '$name'. Available:"; ls "$THEMES"/*.sh | xargs -n1 basename | sed 's/\.sh$//'; exit 1; }
 # shellcheck source=/dev/null
 COLOR_SCHEME="dark"   # themes may override with "light"
+LOOK=""               # "ff" = Final Fantasy menu boxes instead of the normal shapes
 source "$THEMES/$name.sh"
 source "$DOT/scripts/current-wallpaper.sh"   # rotating themes: keep the current wallpaper
 echo "$name" > "$THEMES/current"
@@ -68,6 +69,7 @@ cat > "$DOT/rofi/colors.rasi" <<EOF
     red:        $RED;
 }
 EOF
+if [ "$LOOK" = ff ]; then echo '@import "~/.config/rofi/ff.rasi"'; else echo '/* normal shapes */'; fi > "$DOT/rofi/look.rasi"
 
 # --- eww ------------------------------------------------------------------------
 cat > "$DOT/eww/colors.scss" <<EOF
@@ -88,6 +90,7 @@ cat > "$DOT/eww/colors.scss" <<EOF
 \$purple: $PURPLE;
 \$accent: $ACCENT;
 \$accent-alt: $ACCENT_ALT;
+\$look: "$LOOK";
 EOF
 
 # --- dunst (drop-in overrides the main dunstrc) ---------------------------
@@ -110,6 +113,21 @@ $header
     foreground = "$FG"
     frame_color = "$RED"
 EOF
+if [ "$LOOK" = ff ]; then   # dialogue boxes
+    sed -i "s/^    background = .*/    background = \"#1f4249\"/; s/^    frame_color = \"\($ACCENT\|$SURFACE1\)\"/    frame_color = \"$FG\"/; s/^    highlight = .*/    highlight = \"$YELLOW\"/" \
+        "$DOT/dunst/dunstrc.d/colors.conf"
+    cat >> "$DOT/dunst/dunstrc.d/colors.conf" <<EOF
+[global]
+    font = Jersey 10 15
+    format = "<span foreground='$YELLOW'>%s</span>\n%b"
+    frame_width = 4
+    corner_radius = 16
+    padding = 18
+    horizontal_padding = 26
+[osd]
+    format = "%s"
+EOF
+fi
 
 # --- starship -------------------------------------------------------------------
 # [palettes.theme] in starship.toml is rewritten here from the current theme.

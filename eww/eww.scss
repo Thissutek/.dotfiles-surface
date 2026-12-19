@@ -88,3 +88,65 @@ scale slider { background-color: $fg; border-radius: 50%; min-width: 22px; min-h
 .wx-days { margin-top: 20px; padding-top: 18px; border-top: 2px solid $surface0; }
 .wx-day-icon { font-size: 24pt; color: $aqua; }
 .wx-hi { font-size: 13pt; font-weight: bold; }
+
+// Final Fantasy bar: a blue menu box with a pixel font. 77px in all, like polybar.
+$ff-top: #3f7178; $ff-mid: #1f4249; $ff-end: #12262b;
+@mixin ff-box {
+  background-image: linear-gradient(to bottom right, $ff-top, $ff-mid 55%, $ff-end);
+  border: 4px solid $fg;
+  border-radius: 16px;
+  box-shadow: 0 0 0 3px #7c6f64, 0 0 0 6px $bg-dark, inset 0 0 0 3px rgba($bg-dark, 0.65);
+}
+@mixin ff-text { font-family: "Jersey 10"; font-size: 19pt; text-shadow: 3px 3px 0 $bg-dark; }
+
+.ff-bar { @include ff-box; margin: 6px 18px 9px 18px; padding: 0 14px; min-height: 54px; }
+.ff-bar *, .ff * { @include ff-text; }
+.ff-bar .icon, .ff-bar .icon *, .ff .icon, .ff .icon * { font-family: "JetBrainsMono Nerd Font"; font-size: 14pt; }
+.ff-btn { padding: 0 14px; }
+.ff-btn:hover, .ff-btn:hover * { color: $yellow; }
+.ff-btn.off { color: $fg-dim; }
+.ff-btn.locked { color: $accent-alt; }
+.ff-ws { padding: 0 12px; }
+.ff-ws label { color: $fg-dim; }
+.ff-ws:hover label, .ff-ws.on label { color: $yellow; }
+.ff-ws.urgent label { color: $red; }
+.ff-title { color: $fg-dim; }
+.ff-bar .ff-sep { font-size: 1px; min-width: 3px; min-height: 34px; margin: 0 14px; background-color: rgba($fg, 0.4); }
+.gauge { padding: 0 10px; }
+.g-name { color: $aqua; }
+.g-bar trough { min-width: 110px; min-height: 14px; border: 3px solid $fg; border-radius: 10px; background-color: $bg-dark; }
+.g-bar progress { min-height: 14px; border-radius: 7px; background-color: $green; }
+.mp .g-bar progress { background-color: $blue; }
+.limit .g-bar progress { background-color: $accent-alt; }
+.hp .g-bar trough { min-width: 150px; }
+.hp.low .g-num { color: $red; }
+.hp.low .g-bar progress { background-color: $red; }
+
+// Final Fantasy control centre
+.ff { padding: 8px; }
+.ff-box { @include ff-box; margin: 6px; padding: 18px 26px; }
+.ff .ff-name { font-size: 26pt; }
+.ff-head { color: $yellow; }
+.ff .dim, .ff .dim * { color: $fg-dim; }
+.ff-face { border: 4px solid $fg; border-radius: 10px; background-size: cover; background-position: center; }
+.ff .gauge { padding: 0; }
+.ff .g-bar trough { min-width: 170px; }
+.cmds { padding: 14px 20px 14px 8px; }
+.cmd { padding: 0 8px 0 4px; }
+.cmd-hand { opacity: 0; }
+.cmd.off label { color: $fg-dim; }
+.cmd:hover .cmd-hand { opacity: 1; }
+.cmd:hover label { color: $yellow; }
+.ff-scale trough { background-color: $bg-dark; border: 3px solid $fg; border-radius: 10px; min-height: 14px; }
+.ff-scale highlight { background-color: $yellow; border-radius: 7px; }
+.ff-scale slider { background-color: $fg; border: 3px solid $bg-dark; border-radius: 6px; min-width: 18px; min-height: 30px; margin: -12px 0; }
+.ff-note:hover label { color: $yellow; }
+
+// desktop cards (clock, weather) as menu boxes
+@if $look == "ff" {
+  .desk { @include ff-box; margin: 6px; padding: 22px 36px 26px; }
+  .desk label { font-family: "Jersey 10", "JetBrainsMono Nerd Font"; text-shadow: 3px 3px 0 $bg-dark; }
+  .desk .desk-stat, .desk .wx-small { font-family: "JetBrainsMono Nerd Font"; }
+  .desk-date, .wx-text { color: $yellow; }
+  .wx-days { border-color: rgba($fg, 0.4); }
+}

@@ -173,3 +173,156 @@
   :wm-ignore true
   :focusable false
   (weather))
+
+;; ---------------------------------------------------------------- Final Fantasy bar (themes with LOOK="ff")
+;; Opened by polybar/launch.sh, one per monitor. HP = battery, MP = free memory, Limit = CPU.
+(deflisten spaces :initial "{}" "~/.config/eww/scripts/bar.py")
+
+(defwidget gauge [name value kind]
+  (box :class "gauge ${kind}" :space-evenly false :spacing 12
+    (label :class "g-name" :text name)
+    (progress :class "g-bar" :valign "center" :value value)))
+
+(defwidget ff-left [output]
+  (box :space-evenly false :halign "start"
+    (button :class "ff-btn icon" :tooltip "Apps" :onclick "~/.dotfiles-surface/scripts/launcher.sh &" "󰕈")
+    (eventbox :onscroll "[ {} = up ] && i3-msg -q workspace prev_on_output || i3-msg -q workspace next_on_output"
+      (box :space-evenly false
+        (for ws in {spaces[output]?.spaces ?: []}
+          (button :class "ff-ws ${ws.focused ? 'on' : ''} ${ws.urgent ? 'urgent' : ''}"
+                  :onclick "i3-msg -q workspace number ${ws.num}"
+            (box :space-evenly false :spacing 10
+              (image :visible {ws.focused} :path "assets/hand.png" :image-width 57 :image-height 32)
+              (label :class "ff-num" :text {ws.name})
+              (label :class "icon" :visible {ws.icons != ""} :text {ws.icons}))))))
+    (label :class "ff-sep" :valign "center" :visible {(spaces[output]?.title ?: "") != ""} :text "")
+    (label :class "ff-title" :text {spaces[output]?.title ?: ""})))
+
+(defwidget ff-right [output]
+  (box :space-evenly false :halign "end"
+    (button :class "ff-btn icon ${rotlock ? 'locked' : ''}" :tooltip {rotlock ? "Rotation locked" : "Auto-rotate on"}
+            :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh &" {rotlock ? "󰑸" : "󰑓"})
+    (button :class "ff-btn icon" :tooltip "On-screen keyboard" :onclick "~/.dotfiles-surface/scripts/keyboard.sh &" "󰌌")
+    (box :space-evenly false :visible {spaces[output]?.wide ?: true}
+      (label :class "ff-sep" :valign "center" :text "")
+      (gauge :name "MP" :kind "mp" :value {100 - EWW_RAM.used_mem_perc})
+      (gauge :name "Limit" :kind "limit" :value {EWW_CPU.avg}))
+    (label :class "ff-sep" :valign "center" :text "")
+    (eventbox :onscroll "~/.dotfiles-surface/scripts/osd.sh volume $([ {} = up ] && echo +5% || echo -5%) &"
+      (button :class "ff-btn" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle" :onrightclick "pavucontrol &"
+        (box :space-evenly false :spacing 18
+          (label :class "icon" :text {muted ? "󰖁" : "󰕾"})
+          (label :text {muted ? "--" : volume}))))
+    (button :class "ff-btn icon ${bt ? '' : 'off'}" :tooltip "Bluetooth" :onclick "rofi-bluetooth &" {bt ? "󰂯" : "󰂲"})
+    (button :class "ff-btn icon ${wifi ? '' : 'off'}" :tooltip "Wi-Fi" :onclick "~/.local/bin/rofi-wifi-menu.sh &" {wifi ? "󰖩" : "󰖪"})
+    (label :class "ff-sep" :valign "center" :text "")
+    (box :class "gauge hp ${EWW_BATTERY.BAT1.capacity <= 15 ? 'low' : ''}" :space-evenly false :spacing 12
+      (label :class "g-name" :text "HP")
+      (label :class "g-num" :text "${EWW_BATTERY.BAT1.capacity}")
+      (label :class "icon" :visible {EWW_BATTERY.BAT1.status == "Charging"} :text "󱐋")
+      (progress :class "g-bar" :valign "center" :value {EWW_BATTERY.BAT1.capacity}))
+    (label :class "ff-sep" :valign "center" :text "")
+    (button :class "ff-btn icon" :tooltip "Power" :onclick "~/.config/rofi/powermenu.sh &" "󰐥")))
+
+(defwindow bar [output]
+  :monitor output
+  :geometry (geometry :width "100%" :height "77px" :anchor "bottom center")
+  :stacking "fg"
+  :windowtype "dock"
+  :reserve (struts :side "bottom" :distance "77px")
+  :wm-ignore false
+  (centerbox :class "ff-bar"
+    (ff-left :output output)
+    (button :class "ff-btn ff-clock" :onclick "~/.config/eww/scripts/toggle.sh &" time)
+    (ff-right :output output)))
+
+;; ---------------------------------------------------------------- Final Fantasy control centre (same toggle as dashboard)
+(defpoll hero :initial '{"name":"","lv":"","time":"","gil":"","place":""}' :interval "15s" "~/.config/eww/scripts/status.sh")
+
+(defwidget stat [name text kind value]
+  (box :class "gauge ${kind}" :space-evenly false
+    (label :class "g-name" :xalign 0 :width 100 :text name)
+    (label :class "g-num" :hexpand true :xalign 0 :text text)
+    (progress :class "g-bar" :valign "center" :value value)))
+
+(defwidget ff-slider [name value onchange]
+  (box :space-evenly false :spacing 16
+    (label :class "g-name" :xalign 0 :width 120 :text name)
+    (scale :class "ff-scale" :hexpand true :min 0 :max 101 :value value :onchange onchange)
+    (label :class "g-num" :xalign 1 :width 60 :text value)))
+
+(defwidget cmd [name on onclick]
+  (button :class "cmd ${on ? '' : 'off'}" :onclick onclick
+    (box :space-evenly false :spacing 10
+      (image :class "cmd-hand" :path "assets/hand.png" :image-width 64 :image-height 36)
+      (label :xalign 0 :text name))))
+
+(defwidget fact [name text]
+  (box :space-evenly false
+    (label :class "g-name" :hexpand true :xalign 0 :text name)
+    (label :xalign 1 :limit-width 28 :text text)))
+
+(defwidget ffmenu []
+  (box :class "ff" :orientation "v" :space-evenly false :spacing 12
+    (box :space-evenly false :spacing 12
+      (box :orientation "v" :space-evenly false :spacing 12 :hexpand true
+        (box :class "ff-box" :orientation "v" :space-evenly false :spacing 10
+          (box :space-evenly false :spacing 24
+            (box :class "ff-face" :width 150 :height 150 :style "background-image: url('${EWW_CONFIG_DIR}/../fastfetch/logo.png');")
+            (box :orientation "v" :space-evenly false :valign "center"
+              (label :class "ff-name" :xalign 0 :text {hero.name})
+              (label :xalign 0 :text "LV ${hero.lv}")
+              (label :class "dim" :xalign 0 :text "Ubuntu Knight")))
+          (stat :name "HP" :kind "hp ${EWW_BATTERY.BAT1.capacity <= 15 ? 'low' : ''}"
+                :text "${EWW_BATTERY.BAT1.capacity}/100" :value {EWW_BATTERY.BAT1.capacity})
+          (stat :name "MP" :kind "mp" :text "${round(EWW_RAM.available_mem / 1073741824, 1)}/${round(EWW_RAM.total_mem / 1073741824, 1)}"
+                :value {100 - EWW_RAM.used_mem_perc})
+          (stat :name "Limit" :kind "limit" :text "${round(EWW_CPU.avg, 0)}%" :value {EWW_CPU.avg}))
+        (box :class "ff-box" :orientation "v" :spacing 8 :vexpand true
+          (ff-slider :name "Volume" :value volume :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
+          (ff-slider :name "Light" :value bright :onchange "touch $XDG_RUNTIME_DIR/brightness-manual; brightnessctl -q set {}%")))
+      (box :class "ff-box cmds" :orientation "v" :space-evenly true
+        (cmd :name "Wi-Fi"     :on wifi         :onclick "nmcli radio wifi ${wifi ? 'off' : 'on'} &")
+        (cmd :name "Bluetooth" :on bt           :onclick "bluetoothctl power ${bt ? 'off' : 'on'} &")
+        (cmd :name "Rotate"    :on {!rotlock}   :onclick "~/.dotfiles-surface/scripts/rotate-lock.sh &")
+        (cmd :name "Sound"     :on {!muted}     :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle")
+        (cmd :name "Auto-dim"  :on {autobright} :onclick "~/.dotfiles-surface/scripts/auto-brightness-toggle.sh &")
+        (cmd :name "Alerts"    :on {!dnd}       :onclick "dunstctl set-paused toggle")
+        (cmd :name "Draw"      :on true         :onclick "${EWW_CMD} close ffmenu; gromit-mpx --toggle &")
+        (cmd :name "Photo"     :on true         :onclick "${EWW_CMD} close ffmenu; ~/.dotfiles-surface/scripts/screenshot.sh &")
+        (cmd :name "Theme"     :on true         :onclick "${EWW_CMD} close ffmenu; ~/.dotfiles-surface/scripts/wallpaper-picker.sh &")
+        (cmd :name "Lock"      :on true         :onclick "${EWW_CMD} close ffmenu; ~/.config/i3/lock.sh &")
+        (cmd :name "Quit"      :on true         :onclick "${EWW_CMD} close ffmenu; ~/.config/rofi/powermenu.sh &")))
+    (box :class "ff-box" :orientation "v" :space-evenly false :spacing 4
+      (fact :name "Date" :text date)
+      (fact :name "Time" :text {hero.time})
+      (fact :name "Gil" :text "${hero.gil} GB free")
+      (fact :name "Location" :text {hero.place}))
+    (box :class "ff-box" :visible {music.status != ""} :space-evenly false
+      (box :orientation "v" :space-evenly false :hexpand true
+        (label :class "ff-head" :xalign 0 :limit-width 34 :text {music.title == "" ? "Nothing playing" : music.title})
+        (label :xalign 0 :limit-width 38 :text {music.artist}))
+      (button :class "ff-btn icon" :onclick "playerctl previous" "󰒮")
+      (button :class "ff-btn icon" :onclick "playerctl play-pause" {music.status == "Playing" ? "󰏤" : "󰐊"})
+      (button :class "ff-btn icon" :onclick "playerctl next" "󰒭"))
+    (box :class "ff-box" :orientation "v" :space-evenly false :spacing 10 :vexpand true
+      (box :space-evenly false
+        (label :class "ff-head" :hexpand true :xalign 0 :text "Messages")
+        (button :class "ff-btn dim" :visible {arraylength(notifs) > 0} :onclick "dunstctl history-clear; ${EWW_CMD} update notifs='[]'" "Clear"))
+      (label :class "dim" :vexpand true :visible {arraylength(notifs) == 0} :text "Nothing here...")
+      (scroll :vscroll true :hscroll false :vexpand true :visible {arraylength(notifs) > 0}
+        (box :orientation "v" :space-evenly false :spacing 8
+          (for n in notifs
+            (button :class "ff-note" :onclick "dunstctl history-rm ${n.id}; ${EWW_CMD} poll notifs"
+              (box :orientation "v" :space-evenly false
+                (box :space-evenly false
+                  (label :hexpand true :xalign 0 :limit-width 36 :text {n.title})
+                  (label :class "dim" :xalign 1 :text {n.age}))
+                (label :class "dim" :visible {n.body != ""} :xalign 0 :limit-width 90 :wrap true :text {n.body})))))))))
+
+(defwindow ffmenu
+  :monitor 0
+  :geometry (geometry :x "-12px" :y "12px" :width "880px" :height "94%" :anchor "top right")
+  :stacking "fg"
+  :wm-ignore true
+  (ffmenu))

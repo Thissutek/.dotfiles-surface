@@ -2,9 +2,10 @@
 # App launcher: an icon grid under a banner cut from the current wallpaper (rofi/launcher.rasi).
 # Banners are cached per wallpaper, so only the first launch after a new wallpaper takes a moment.
 THEMES="$HOME/.dotfiles-surface/themes"
-WALLPAPER="" ICON_THEME=""
+WALLPAPER="" ICON_THEME="" LOOK=""
 name=$(cat "$THEMES/current" 2>/dev/null)
 [ -n "$name" ] && [ -f "$THEMES/$name.sh" ] && source "$THEMES/$name.sh"
+[ "$LOOK" = ff ] && exec rofi -show drun -theme "$HOME/.config/rofi/ff-launcher.rasi" -icon-theme "$ICON_THEME"
 source "$HOME/.dotfiles-surface/scripts/current-wallpaper.sh"
 
 dir="$HOME/.cache/rofi-banner"; mkdir -p "$dir"

@@ -51,6 +51,7 @@ if "--print" in sys.argv:
 theme = ("window { width: 56%; } listview { lines: 14; } mode-switcher { enabled: false; } "
          "element { padding: 6px 14px; }")
 out = subprocess.run(["rofi", "-dmenu", "-i", "-p", "󰌌 Shortcuts", "-format", "i", "-no-custom",
+                      "-theme-str", 'element-text { font: "JetBrainsMono Nerd Font 11"; }',     # lines up the columns
                       "-theme-str", theme], input="\n".join(lines), text=True, capture_output=True).stdout.strip()
 if out and out != "-1" and rows[int(out)][2]:
     subprocess.run(["i3-msg", "-q", rows[int(out)][2]])

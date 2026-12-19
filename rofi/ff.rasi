@@ -1,0 +1,23 @@
+/* Final Fantasy menu boxes for every rofi menu (imported last by theme.rasi when the theme has LOOK="ff"). */
+* { font: "Jersey 10 16"; }
+
+/* dark outer line, cream border, blue gradient */
+window  { width: 1100px; border: 3px; border-color: @bg-dark; border-radius: 19px; padding: 0; background-color: @bg-dark; }
+mainbox { border: 4px; border-color: @fg; border-radius: 16px; padding: 30px 34px; spacing: 20px;
+          background-image: linear-gradient(to bottom, #3f7178, #1f4249, #12262b); }
+
+inputbar { background-color: transparent; border: 0 0 3px 0; border-color: #ebdbb266; border-radius: 0; padding: 0 8px 14px; spacing: 24px; }
+prompt   { background-color: transparent; text-color: #fabd2f; padding: 0; border-radius: 0; }
+entry    { placeholder: ""; }
+
+listview { spacing: 2px; }
+element  { padding: 8px 12px 8px 88px; border-radius: 0; spacing: 16px; }
+element selected.normal, element selected.active, element selected.urgent {     /* the hand points at it; hand.png is huge because rofi repeats it */
+    background-color: transparent; text-color: #fabd2f;
+    background-image: url("~/.config/rofi/hand.png", none);
+}
+element-icon { size: 1.1em; }
+
+button          { background-color: transparent; text-color: @fg-dim; }
+button selected { background-color: transparent; text-color: #fabd2f; }
+message { background-color: transparent; padding: 0 8px; }

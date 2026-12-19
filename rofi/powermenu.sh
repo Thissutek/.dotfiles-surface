@@ -1,10 +1,14 @@
 #!/bin/bash
-# Power menu: lock / suspend / logout / reboot / shutdown. Asks before the last three.
-theme='window { width: 18%; } listview { lines: 5; } inputbar { children: [prompt]; } mode-switcher { enabled: false; }'
+# Power menu: lock / suspend (if enabled) / logout / reboot / shutdown. Asks before the last three.
+theme='window { width: 18%; } listview { lines: 5; } inputbar { children: [prompt]; } mode-switcher { enabled: false; } element { children: [element-text]; }'
 lock="󰌾  Lock"; suspend="󰤄  Suspend"; logout="󰍃  Log out"; reboot="󰜉  Reboot"; shutdown="󰐥  Shut down"
 
-choice=$(printf '%s\n' "$lock" "$suspend" "$logout" "$reboot" "$shutdown" |
-    rofi -dmenu -i -p "$(uptime -p | sed 's/^up //')" -theme-str "$theme")
+items=("$lock" "$suspend" "$logout" "$reboot" "$shutdown")
+# sleep is switched off on this laptop (suspend.target is masked), so don't offer it
+if [ "$(systemctl is-enabled suspend.target 2>/dev/null)" = masked ]; then
+    items=("$lock" "$logout" "$reboot" "$shutdown"); theme+=' listview { lines: 4; }'
+fi
+choice=$(printf '%s\n' "${items[@]}" | rofi -dmenu -i -p "$(uptime -p | sed 's/^up //')" -theme-str "$theme")
 
 confirm() {
     [ "$(printf 'No\nYes\n' | rofi -dmenu -i -p "$1?" -theme-str "$theme listview { lines: 2; }")" = "Yes" ]

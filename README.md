@@ -57,14 +57,18 @@ Login screen (LightDM) and boot splash (Plymouth) in Gruvbox: scripts/install-lo
 
 ## Themes
 All colours come from one file per palette in `themes/` (`gruvbox.sh`, `catppuccin-mocha.sh`).
+`final-fantasy.sh` is Gruvbox as a Final Fantasy menu (`LOOK="ff"`): its own eww bar and control centre, rofi menus
+(`rofi/ff.rasi`), dunst boxes and pixel wallpapers (`scripts/pixelate.sh ~/Pictures/gruvbox ~/Pictures/gruvbox-pixel`).
+Pick one with Super+Shift+t, or:
 `themes/apply.sh <name>` writes the colour files for i3, polybar, rofi, dunst, starship,
 kitty, gnome-terminal, tmux, btop and the on-screen keyboard, sets the matching wallpaper and reloads everything.
 The generated files (`i3/colors.conf`, `polybar/colors.ini`, `rofi/colors.rasi`,
 `dunst/dunstrc.d/colors.conf`, `kitty/colors.conf`) are overwritten on each apply. To add a palette, copy a theme file.
 
 ```bash
-~/.dotfiles-surface/themes/apply.sh gruvbox           # current
-~/.dotfiles-surface/themes/apply.sh catppuccin-mocha  # switch back
+~/.dotfiles-surface/themes/apply.sh gruvbox
+~/.dotfiles-surface/themes/apply.sh catppuccin-mocha
+~/.dotfiles-surface/themes/apply.sh final-fantasy
 ```
 
 ## Notes
@@ -96,6 +100,7 @@ ln -s ~/.dotfiles-surface/X/.Xresources ~/.Xresources
 ln -s ~/.dotfiles-surface/fastfetch ~/.config/fastfetch
 brew install fastfetch
 ln -s ~/.dotfiles-surface/eww ~/.config/eww
+ln -s ~/.dotfiles-surface/fonts/Jersey10-Regular.ttf ~/.local/share/fonts/   # final-fantasy theme
 ln -s ~/.dotfiles-surface/touchegg ~/.config/touchegg
 ~/.dotfiles-surface/scripts/install-extras.sh   # playerctl, touchegg 2, i3lock-color, eww
 ~/.dotfiles-surface/scripts/install-extras-2.sh # gromit-mpx, cava, maim, qalc, picom v13, wallust, greenclip

@@ -55,6 +55,7 @@ class Widget(Gtk.Window):
         text = open(f"{DOT}/eww/colors.scss").read()
         self.c = {k: tuple(int(v[i:i + 2], 16) / 255 for i in (0, 2, 4))
                   for k, v in re.findall(r"\$([\w-]+): #([0-9a-fA-F]{6})", text)}
+        self.ff = '$look: "ff"' in text      # Final Fantasy menu box and font
         self.place()
         return True
 
@@ -151,9 +152,19 @@ class Widget(Gtk.Window):
         cr.set_operator(cairo.OPERATOR_OVER)
         if not self.song.get("status") and max(self.levels) <= 0: return True
         cr.set_line_cap(cairo.LINE_CAP_ROUND); cr.set_line_join(cairo.LINE_JOIN_ROUND)
-        self.rounded(cr, 1, 1, self.w - 2, self.h - 2, 30)
-        cr.set_source_rgba(*self.c["bg-dark"], 0.82); cr.fill_preserve()
-        cr.set_source_rgba(*self.c["accent-alt"], 0.35); cr.set_line_width(2); cr.stroke()
+        if self.ff:
+            grad = cairo.LinearGradient(0, 0, self.w * 0.6, self.h)
+            for at, c in (0, "3f7178"), (0.55, "1f4249"), (1, "12262b"):
+                grad.add_color_stop_rgb(at, *(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+            self.rounded(cr, 3, 3, self.w - 6, self.h - 6, 18)
+            cr.set_source(grad); cr.fill_preserve()
+            cr.set_source_rgb(*self.c["bg-dark"]); cr.set_line_width(6); cr.stroke()
+            self.rounded(cr, 7, 7, self.w - 14, self.h - 14, 15)
+            cr.set_source_rgb(*self.c["fg"]); cr.set_line_width(4); cr.stroke()
+        else:
+            self.rounded(cr, 1, 1, self.w - 2, self.h - 2, 30)
+            cr.set_source_rgba(*self.c["bg-dark"], 0.82); cr.fill_preserve()
+            cr.set_source_rgba(*self.c["accent-alt"], 0.35); cr.set_line_width(2); cr.stroke()
         size = self.h - 2 * PAD
         title = self.song.get("title") or "Playing"
         artist = self.song.get("artist", "")
@@ -240,7 +251,9 @@ class Widget(Gtk.Window):
 
     def text(self, cr, s, px, x, y, w, colour, bold=False, align=Pango.Alignment.LEFT):
         if not s: return
-        font = Pango.FontDescription(f"JetBrainsMono Nerd Font {'Bold' if bold else ''}")
+        if self.ff: px = int(px * 1.3)       # the pixel font is small for its size
+        font = Pango.FontDescription(f"JetBrainsMono Nerd Font {'Bold' if bold and not self.ff else ''}")
+        if self.ff: font.set_family("Jersey 10")     # in a description string the 10 would be read as a size
         font.set_absolute_size(px * Pango.SCALE)
         lay = PangoCairo.create_layout(cr)
         lay.set_font_description(font); lay.set_alignment(align)
